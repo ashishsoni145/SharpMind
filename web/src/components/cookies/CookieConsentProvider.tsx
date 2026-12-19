@@ -9,6 +9,7 @@ import React, {
   useState,
 } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   COOKIE_CONSENT_CHANGED_EVENT,
   COOKIE_PREFERENCES_OPEN_EVENT,
@@ -33,6 +34,7 @@ interface CookieConsentContextValue {
 const CookieConsentContext = createContext<CookieConsentContextValue | undefined>(undefined);
 
 export function CookieConsentProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [hydrated, setHydrated] = useState(false);
   const [consent, setConsent] = useState<CookieConsentPreferences | null>(null);
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
@@ -135,7 +137,8 @@ export function CookieConsentProvider({ children }: { children: React.ReactNode 
     ]
   );
 
-  const showBanner = hydrated && consent === null && !isPreferencesOpen;
+  const isProfileSetup = Boolean(pathname?.startsWith('/complete-profile'));
+  const showBanner = hydrated && consent === null && !isPreferencesOpen && !isProfileSetup;
 
   return (
     <CookieConsentContext.Provider value={value}>

@@ -11,10 +11,13 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   const pathname = usePathname();
-  const isAppWorkspace = pathname === '/' || pathname?.startsWith('/app');
+  const isChromeHidden =
+    pathname === '/' ||
+    pathname?.startsWith('/app') ||
+    pathname?.startsWith('/complete-profile');
 
-  // Authenticated workspace manages its own full-viewport shell without marketing header/footer
-  if (isAppWorkspace) {
+  // Authenticated workspace and one-time profile setup render without marketing header/footer
+  if (isChromeHidden) {
     return <>{children}</>;
   }
 

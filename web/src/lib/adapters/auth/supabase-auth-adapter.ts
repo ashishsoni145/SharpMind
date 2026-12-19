@@ -40,6 +40,7 @@ function mapSupabaseSession(sbSession: SupabaseSession): AuthSession {
 function mapSupabaseError(error: { message: string; status?: number; code?: string }): AuthError {
   const msg = error.message.toLowerCase();
   let code: AuthErrorCode = 'unknown_error';
+  let friendlyMessage = error.message;
 
   if (msg.includes('invalid login credentials') || msg.includes('invalid credentials')) {
     code = 'invalid_credentials';
@@ -58,13 +59,22 @@ function mapSupabaseError(error: { message: string; status?: number; code?: stri
     code = 'email_not_verified';
   } else if (msg.includes('rate limit') || msg.includes('too many requests')) {
     code = 'rate_limited';
+  } else if (
+    msg.includes('error sending confirmation email') ||
+    msg.includes('could not send email') ||
+    msg.includes('error sending magic link') ||
+    msg.includes('error sending recovery email')
+  ) {
+    code = 'unknown_error';
+    friendlyMessage =
+      'Our verification email service is temporarily unavailable. Please try again in a few minutes.';
   } else if (msg.includes('network') || msg.includes('failed to fetch')) {
     code = 'network_error';
   }
 
   return {
     code,
-    message: error.message,
+    message: friendlyMessage,
   };
 }
 
