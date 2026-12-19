@@ -295,3 +295,20 @@ The Windows Actions workflow `.github/workflows/windows-desktop.yml` now builds 
   - Backend AI tests: 17/17 passed (`ai-agents`, `ai-orchestrator`, `ai-guardrails`).
   - Production builds: `landing` 16/16 (0), `web` 37/37 (0), `backend` (0).
   - `git diff --check`: exit 0 (CRLF warnings only).
+
+
+## Interactive Brilliant.org-Style Home Page (`/app`) — 2026-12-19
+
+- **Prior commit on `main`:** `a7678b6` (`fix email and complete profile`) already includes `supabase-auth-adapter.ts` friendly SMTP error mapping and isolated `/complete-profile` chrome suppression (`Layout.tsx`, `CookieConsentProvider.tsx`).
+- **Home Page built (`web/src/app/app/page.tsx` + `web/src/components/home/`):**
+  - `home-courses.ts`: 5 interactive STEM tracks (**18 lessons** total) from scratch to applied/mastery — **Calculus** (4 lessons, Foundation → Mastery), **Motion & Kinematics** (4 lessons, Foundation → Mastery), **Chemical Reactions** (4 lessons, Foundation → Mastery), **Waves & Trigonometry** (3 lessons, Foundation → Applied), **Vectors & Forces** (3 lessons, Foundation → Applied). Includes `DAILY_XP_GOAL = 50`, `DOMAIN_FILTERS`, `getLevelInfo()`, `getWeekDays()`, and `formatDateKey()`.
+  - `use-learning-progress.ts`: Per-user `localStorage` persistence (`sharpmind_home_progress_v1_${userId || 'guest'}`) gated on `readCookieConsent()?.functional !== false`, computing current/best streak across active dates, daily XP by date, 25% XP on lesson replay, and resetting React state to `DEFAULT_PROGRESS` when `userId` changes to a user without saved data or when functional consent is denied.
+  - `InteractiveLab.tsx`: 7 live interactive SVG labs (`CalculusSlopeLab`, `RiemannSumLab`, `ProjectileMotionLab`, `BalanceEquationLab` for water & methane, `WaveExplorerLab`, `UnitCircleLab`, `ForceVectorLab`).
+  - `LessonPlayer.tsx`: Full-focus animated modal player with step progress bar, XP badge, interactive lab, choice cards, hint toggle, answer checking, shake/pop feedback, explanation, Escape-key close, and completion celebration screen with next-lesson action.
+  - `HomeExperience.tsx` & `Home.module.css`: Greeting + streak counter + SVG daily XP goal ring + 7-day activity pills + level badge, Continue Learning hero card, connected course path nodes, domain filter tabs, animated courses grid, dark/light theme support (`html[data-theme='light']`), tactile 3D press buttons, responsive mobile layout, and `prefers-reduced-motion` support.
+- **No backend, DB migration, or dependency changes:** Zero new npm packages; `web/` remains independently deployable.
+- **Verification:**
+  - `npm run typecheck:web`: exit 0 (`tsc --noEmit`).
+  - `npm --prefix web run build`: exit 0 (`Compiled successfully in 7.9s`, `37/37` static routes exported; `/app` = `14.8 kB`, First Load JS `185 kB`).
+  - `git diff --check`: exit 0 (CRLF normalization warning on `web/src/app/app/page.tsx` only).
+- **Unverified / Known Limitations:** Not yet committed/pushed to Vercel or visually inspected in a live browser; `next lint` remains blocked by missing ESLint config; streaks/XP persist per-device in `localStorage` (not yet synced to Supabase); `graphify update .` previously refused to shrink `graph.json` due to missing `tree_sitter_sql`.

@@ -429,3 +429,15 @@ Added `.github/workflows/windows-desktop.yml` (push to `main` and manual dispatc
 - **Database migration applied live:** `infra/supabase/migrations/20261219000002_remove_planner_and_analytics.sql` applied to `mindsharp` (`vscprtuinxopistikpcs`). Dropped `study_sessions.task_id`, `plan_sessions`, `planner_tasks`, `study_plans`, and `academic_reviews` (verified absent via SQL).
 - **Verification:** `typecheck:landing`/`web`/`backend` (all 0), backend AI tests 17/17 passed, `landing` build 16/16 (0), `web` build 37/37 (0), `backend` build (0), `git diff --check` (0). Zero remaining refs across `web/src`, `backend/src`, `landing/src`, `packages/`.
 - **Next checkpoint:** Commit & deploy when ready, or tell me what to build inside the empty `/app` Home page.
+
+
+## 2026-12-19 — Brilliant.org-Style Interactive Home Page (`/app`)
+
+- **Confirmed prior commit:** `a7678b6` (`fix email and complete profile`) is already committed on `main`.
+- **Built (`web/src/app/app/page.tsx` + `web/src/components/home/`):**
+  - `home-courses.ts` (5 tracks, 18 lessons: Calculus, Motion & Kinematics, Chemical Reactions, Waves & Trigonometry, Vectors & Forces; `DAILY_XP_GOAL = 50`, domain filters, level/week helpers).
+  - `use-learning-progress.ts` (per-user `localStorage` persistence gated on `functional` cookie consent, current/best streak, daily XP, 25% replay XP, safe `DEFAULT_PROGRESS` reset on `storageKey`/consent switch).
+  - `InteractiveLab.tsx` (7 live SVG labs: slope/tangent, Riemann sum, projectile motion, balance water/methane equations, wave explorer, unit circle, force vector).
+  - `LessonPlayer.tsx`, `HomeExperience.tsx`, `Home.module.css` (streak & daily XP ring hero, 7-day pills, connected course path, domain filter tabs, animated modal lesson player with hints/explanations/celebration, dark/light themes, responsive mobile layout, `prefers-reduced-motion`).
+- **Verification:** `npm run typecheck:web` (exit 0), `npm --prefix web run build` (exit 0, 37/37 static routes, `/app` = `14.8 kB` / `185 kB` First Load JS), `git diff --check` (exit 0, CRLF warning on `web/src/app/app/page.tsx` only).
+- **Unverified / Next checkpoint:** Commit & push to Vercel when ready, visually verify `/app` on desktop & mobile (including dark/light themes, sliders, streak increment, and replay XP). Optional next step: sync streaks/XP to a Supabase table for cross-device persistence.
