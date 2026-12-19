@@ -31,6 +31,40 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function areUsersEqual(a: User | null, b: User | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.id === b.id &&
+    a.email === b.email &&
+    a.fullName === b.fullName &&
+    a.role === b.role &&
+    a.isEmailVerified === b.isEmailVerified &&
+    a.avatarUrl === b.avatarUrl
+  );
+}
+
+function mergeSession(prev: AuthSession | null, next: AuthSession | null): AuthSession | null {
+  if (!next) return null;
+  if (!prev) return next;
+
+  const sameUser = areUsersEqual(prev.user, next.user);
+  const sameToken = prev.accessToken === next.accessToken && prev.expiresAt === next.expiresAt;
+
+  if (sameUser && sameToken) {
+    return prev;
+  }
+
+  if (sameUser) {
+    return {
+      ...next,
+      user: prev.user,
+    };
+  }
+
+  return next;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -43,7 +77,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const initialSession = await authAdapter.getSession();
         if (isMounted) {
-          setSession(initialSession);
+          setSession((prev) => mergeSession(prev, initialSession));
         }
       } catch (err) {
         console.error('Failed to restore auth session:', err);
@@ -59,7 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Subscribe to auth state updates
     const unsubscribe = authAdapter.onAuthStateChange((newSession) => {
       if (isMounted) {
-        setSession(newSession);
+        setSession((prev) => mergeSession(prev, newSession));
         setIsLoading(false);
       }
     });
@@ -75,7 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await authAdapter.signIn(credentials);
       if (res.success && res.session) {
-        setSession(res.session);
+        setSession((prev) => mergeSession(prev, res.session ?? null));
       }
       return res;
     } finally {
@@ -130,7 +164,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshSession = useCallback(async (): Promise<AuthSession | null> => {
     try {
       const refreshed = await authAdapter.getSession();
-      setSession(refreshed);
+      setSession((prev) => mergeSession(prev, refreshed));
       return refreshed;
     } catch {
       return null;
@@ -144,11 +178,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const res = await authAdapter.verifyOtp(email, token, type);
         if (res.success) {
           if (res.session) {
-            setSession(res.session);
+            setSession((prev) => mergeSession(prev, res.session ?? null));
           } else {
             const refreshed = await authAdapter.getSession();
             if (refreshed) {
-              setSession(refreshed);
+              setSession((prev) => mergeSession(prev, refreshed));
             }
           }
         }

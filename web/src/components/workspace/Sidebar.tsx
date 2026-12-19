@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { openCookiePreferences } from '@/lib/cookie-consent';
 import styles from './Sidebar.module.css';
 
 interface NavItem {
@@ -125,6 +126,22 @@ export function Sidebar({ isCollapsed, onToggleCollapse, isMobileOpen, onCloseMo
             </span>
             <span className={styles.navLabel}>Profile</span>
           </Link>
+
+          <button
+            type="button"
+            className={styles.navItem}
+            onClick={() => {
+              onCloseMobile();
+              openCookiePreferences();
+            }}
+            title={isCollapsed ? 'Cookie Preferences' : undefined}
+            style={{ width: '100%', background: 'transparent', border: 0, textAlign: 'left', font: 'inherit', cursor: 'pointer' }}
+          >
+            <span className={styles.navIcon} aria-hidden="true">
+              <Icon name="lock" size="sm" />
+            </span>
+            <span className={styles.navLabel}>Cookie Preferences</span>
+          </button>
         </div>
       </aside>
     </>

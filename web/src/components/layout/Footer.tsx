@@ -6,6 +6,7 @@ import styles from './Footer.module.css';
 import { Button } from '@/components/ui/Button';
 import { subscribeNewsletter } from '@/lib/adapters/form-adapter';
 import { useToast } from '@/components/ui/Toast';
+import { openCookiePreferences } from '@/lib/cookie-consent';
 
 const footerSections = [
   {
@@ -107,6 +108,18 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
+                {section.title === 'Legal' && (
+                  <li>
+                    <button
+                      type="button"
+                      className={styles.link}
+                      onClick={openCookiePreferences}
+                      style={{ background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer', textAlign: 'left' }}
+                    >
+                      Cookie Preferences
+                    </button>
+                  </li>
+                )}
               </ul>
             </div>
           ))}

@@ -49,15 +49,18 @@ export default function ProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
 
   const userId = user?.id || '';
+  const userFullName = user?.fullName || '';
+  const userEmail = user?.email || '';
+  const loadedUserIdRef = React.useRef<string | null>(null);
 
   const loadData = useCallback(async (id: string) => {
     try {
       setLoading(true);
       const settingsData = await settingsAdapter.getSettings(id);
 
-      const initialName = user?.fullName || settingsData.name || '';
-      const initialEmail = user?.email || settingsData.email || '';
-      const initialUsername = settingsData.username || (user?.email ? user.email.split('@')[0] : 'learner');
+      const initialName = userFullName || settingsData.name || '';
+      const initialEmail = userEmail || settingsData.email || '';
+      const initialUsername = settingsData.username || (userEmail ? userEmail.split('@')[0] : 'learner');
 
       const activeGrade = settingsData.academicProfile.grade || 'class_11';
       const activeBoard = settingsData.academicProfile.board || 'cbse';
@@ -74,10 +77,11 @@ export default function ProfilePage() {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [userEmail, userFullName]);
 
   useEffect(() => {
-    if (userId) {
+    if (userId && loadedUserIdRef.current !== userId) {
+      loadedUserIdRef.current = userId;
       loadData(userId);
     }
   }, [userId, loadData]);

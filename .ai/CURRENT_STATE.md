@@ -227,3 +227,25 @@ The Windows Actions workflow `.github/workflows/windows-desktop.yml` now builds 
 - Exclusions in `.graphifyignore` keep `.agents/skills/`, `.codex/skills/`, `.ai/.agents/skills/`, `.ai/session/`, and `AGENTS.md` out of the graph. Graphify detected 14 SQL files and the optional SQL parser is importable. Semantic extraction covered all 41 documents and 4 images with seven validated chunks; all 45 source coverage entries matched. Community names remain generic because labeling was disabled. Two CSS token files were flagged as sensitive and omitted. Graph integrity reports zero dangling endpoints; eight self-loop edges remain.
 - `graphify-out/graph.json`, `GRAPH_REPORT.md`, and `manifest.json` are shareable; local interpreter, cache, and analysis sidecars remain ignored. No application code or deployment target was changed by this setup.
 - Next checkpoint: use the graph for future code navigation and run `graphify update .` before final responses; continue excluding credentials/student data, and consider whether community labels need manual curation.
+
+
+## Cookie Consent System, Policy & Tab-Switch Reload Fix — 2026-12-19
+
+- **Fixed continuous workspace reload / skeleton-flash on tab switch & auth events (`web/`):**
+  - Root cause: Supabase JS fires `onAuthStateChange` (`SIGNED_IN` / `TOKEN_REFRESHED`) on browser tab focus/visibility change. `SupabaseAuthAdapter` created new `session` and `user` object references every time, and `AuthProvider` called `setSession` unconditionally. `WorkspaceShell` depended on the full `user` object and reset `profileSetupState` to `'checking'`, unmounting the entire workspace and flashing `<WorkspaceLoadingSkeleton>`.
+  - `web/src/lib/auth/auth-context.tsx`: added `areUsersEqual` and `mergeSession` to preserve existing `session`/`user` object references when identity/fields are unchanged (and keep `user` ref stable across token refreshes).
+  - `web/src/components/workspace/WorkspaceShell.tsx`: switched profile-setup check and unverified-email toast effects to stable primitive deps (`userId`, `userRole`, `userEmail`, `isEmailVerified`) with `checkedUserIdRef` and `warnedUnverifiedUserRef` guards.
+  - Stabilized primitive deps and guards in `web/src/app/app/profile/page.tsx`, `web/src/app/complete-profile/page.tsx`, `web/src/components/ui/Toast/ActionToastContext.tsx`, `web/src/app/page.tsx`, and memoized `web/src/lib/theme/theme-context.tsx`.
+- **Added self-contained Cookie Consent System & updated Cookie Policies (`landing/` and `web/`):**
+  - Independent `src/lib/cookie-consent.ts` (`sharpmind_cookie_consent` first-party cookie `SameSite=Lax` + `localStorage` fallback, version `1.0`, `necessary`/`functional`/`analytics` categories, consent-change & preferences-open events).
+  - Self-contained `CookieConsentProvider`, `CookieConsent.module.css`, and `CookiePolicyControls` in both `landing/` and `web/` (monochrome design, light/dark support on `web/`, accessible bottom-left confirmation popup with Accept all / Reject non-essential / Customize preferences modal).
+  - Mounted `CookieConsentProvider` in both `RootLayout` files; added Cookie Preferences triggers in both Footers and inside `web/src/components/workspace/Sidebar.tsx`.
+  - Gated optional `localStorage` persistence of `sharpmind_theme_v1`/`theme` and `sharpmind_sidebar_collapsed` when user explicitly denies `functional` consent.
+  - Updated both `/cookies` policy pages (December 2026) with live consent status card, interactive Manage button, exact cookie/storage inventory table, third-party infrastructure summary, browser controls, and `privacy@sharpmind.live`.
+- **Validation:**
+  - `npm run typecheck:landing` (0), `npm run typecheck:web` (0), `npm run typecheck:backend` (0).
+  - `npm --prefix landing run build`: exit 0 (16/16 static routes).
+  - `npm --prefix web run build`: exit 0 (40/40 static routes).
+  - `git diff --check`: exit 0 (CRLF normalization warnings only).
+  - Live Supabase check confirmed `otp_send_logs`, `check_and_record_otp_send`, `cleanup_expired_otp_logs`, `profiles.username`, `student_profiles.profile_setup_completed`, and `complete_signup_profile` already exist in production.
+  - Not verified: interactive browser E2E visual check / live tab-switch test on deployed URLs, `next lint` (still blocked by missing ESLint config).

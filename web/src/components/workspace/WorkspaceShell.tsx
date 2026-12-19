@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -8,6 +8,7 @@ import { useProtectedRoute } from '@/lib/auth/use-protected-route';
 import { studentProfileAdapter } from '@/lib/adapters/student';
 import type { StudentProfile } from '@/lib/types/onboarding';
 import { getApiClient } from '@/lib/api';
+import { readCookieConsent } from '@/lib/cookie-consent';
 import { useToast } from '@/components/ui/Toast';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
@@ -30,16 +31,35 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const checkedUserIdRef = useRef<string | null>(null);
+  const warnedUnverifiedUserRef = useRef<string | null>(null);
+
+  const userId = user?.id ?? null;
+  const userRole = user?.role ?? null;
+  const userEmail = user?.email ?? '';
+  const isEmailVerified = Boolean(user?.isEmailVerified);
 
   // Enforce authentication on all workspace views
   useProtectedRoute({ requireAuth: true });
 
-  // Enforce the one-time required student profile step on every workspace entry.
+  // Enforce the one-time required student profile step once per authenticated user.
+  // Never re-enter 'checking' on tab switches or token refreshes for the same user.
   useEffect(() => {
-    if (isLoading || !isAuthenticated || !user) return;
+    if (isLoading || !isAuthenticated || !userId) {
+      if (!isLoading && !isAuthenticated) {
+        checkedUserIdRef.current = null;
+        warnedUnverifiedUserRef.current = null;
+      }
+      return;
+    }
 
-    if (user.role !== 'student') {
+    if (userRole !== 'student') {
+      checkedUserIdRef.current = userId;
       setProfileSetupState('ready');
+      return;
+    }
+
+    if (checkedUserIdRef.current === userId) {
       return;
     }
 
@@ -50,7 +70,7 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
       try {
         let isComplete = false;
         if (adapterName === 'LocalAuthAdapter') {
-          const localProfile = await studentProfileAdapter.getProfile(user.id);
+          const localProfile = await studentProfileAdapter.getProfile(userId);
           isComplete = Boolean(localProfile?.onboardingStatus.isCompleted);
         } else {
           const studentProfile = (await getApiClient().users.getStudentProfile()) as
@@ -61,6 +81,7 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
 
         if (!active) return;
         if (isComplete) {
+          checkedUserIdRef.current = userId;
           setProfileSetupState('ready');
         } else {
           router.replace('/complete-profile');
@@ -80,20 +101,28 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
     return () => {
       active = false;
     };
-  }, [adapterName, isAuthenticated, isLoading, router, showToast, user]);
+  }, [adapterName, isAuthenticated, isLoading, router, showToast, userId, userRole]);
 
   useEffect(() => {
-    if (!isLoading && user?.role === 'student' && !user.isEmailVerified) {
-      showToast(`Please verify ${user.email} to unlock all study features.`, 'warning', {
+    if (isLoading || !userId) return;
+    if (isEmailVerified) {
+      warnedUnverifiedUserRef.current = null;
+      return;
+    }
+    if (userRole === 'student' && userEmail && warnedUnverifiedUserRef.current !== userId) {
+      warnedUnverifiedUserRef.current = userId;
+      showToast(`Please verify ${userEmail} to unlock all study features.`, 'warning', {
         label: 'Verify email',
-        onClick: () => router.push(`/verify-email?email=${encodeURIComponent(user.email)}`),
+        onClick: () => router.push(`/verify-email?email=${encodeURIComponent(userEmail)}`),
       });
     }
-  }, [isLoading, router, showToast, user]);
+  }, [isEmailVerified, isLoading, router, showToast, userEmail, userId, userRole]);
 
-  // Restore sidebar collapse preference from storage
+  // Restore sidebar collapse preference from storage (when functional cookies are not denied)
   useEffect(() => {
     try {
+      const consent = readCookieConsent();
+      if (consent?.functional === false) return;
       const saved = localStorage.getItem('sharpmind_sidebar_collapsed');
       if (saved !== null) {
         setIsCollapsed(saved === 'true');
@@ -126,7 +155,10 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
     setIsCollapsed((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem('sharpmind_sidebar_collapsed', String(next));
+        const consent = readCookieConsent();
+        if (consent?.functional !== false) {
+          localStorage.setItem('sharpmind_sidebar_collapsed', String(next));
+        }
       } catch {
         // Ignore
       }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useProtectedRoute } from '@/lib/auth/use-protected-route';
@@ -56,6 +56,11 @@ export default function CompleteProfilePage() {
   const [isChecking, setIsChecking] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'failed'>('idle');
+  const checkedUserIdRef = useRef<string | null>(null);
+  const userId = user?.id ?? null;
+  const userRole = user?.role ?? null;
+  const userEmail = user?.email ?? '';
+  const userFullName = user?.fullName ?? '';
 
   useEffect(() => {
     const cleanUsername = username.trim().toLowerCase();
@@ -82,10 +87,12 @@ export default function CompleteProfilePage() {
   }, [adapterName, username]);
 
   useEffect(() => {
-    if (isLoading || !user) return;
+    if (isLoading || !userId) return;
+    if (checkedUserIdRef.current === userId) return;
 
-    setFullName(user.fullName || '');
-    if (user.role !== 'student') {
+    setFullName(userFullName || '');
+    if (userRole !== 'student') {
+      checkedUserIdRef.current = userId;
       router.replace('/app');
       return;
     }
@@ -95,7 +102,7 @@ export default function CompleteProfilePage() {
       try {
         let isComplete: boolean;
         if (adapterName === 'LocalAuthAdapter') {
-          const localProfile = await studentProfileAdapter.getProfile(user.id);
+          const localProfile = await studentProfileAdapter.getProfile(userId);
           isComplete = Boolean(localProfile?.onboardingStatus.isCompleted);
         } else {
           const remoteProfile = (await api.users.getStudentProfile()) as
@@ -105,18 +112,20 @@ export default function CompleteProfilePage() {
         }
 
         if (!active) return;
+        checkedUserIdRef.current = userId;
         if (isComplete) {
           router.replace('/app');
           return;
         }
 
-        const initialUsername = user.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24);
+        const initialUsername = userEmail.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24);
         setUsername(initialUsername);
         setIsChecking(false);
       } catch {
         if (!active) return;
+        checkedUserIdRef.current = userId;
         showToast('We could not check your saved profile. Please retry, then continue setup.', 'error');
-        setUsername(user.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24));
+        setUsername(userEmail.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24));
         setIsChecking(false);
       }
     };
@@ -125,7 +134,7 @@ export default function CompleteProfilePage() {
     return () => {
       active = false;
     };
-  }, [adapterName, isLoading, router, showToast, user]);
+  }, [adapterName, isLoading, router, showToast, userEmail, userFullName, userId, userRole]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

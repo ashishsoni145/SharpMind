@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Layout } from '@/components/layout/Layout';
+import { CookieConsentProvider } from '@/components/cookies/CookieConsentProvider';
 import { sharedMetadata } from './metadata';
 import '@/styles/globals.css';
 
@@ -25,7 +26,9 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
       </head>
       <body>
-        <Layout>{children}</Layout>
+        <CookieConsentProvider>
+          <Layout>{children}</Layout>
+        </CookieConsentProvider>
       </body>
     </html>
   );

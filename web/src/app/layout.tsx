@@ -4,6 +4,7 @@ import { AuthProvider } from '@/lib/auth/auth-context';
 import { ThemeProvider } from '@/lib/theme/theme-context';
 import { sharedMetadata } from './metadata';
 import { ActionToastProvider, ToastProvider } from '@/components/ui/Toast';
+import { CookieConsentProvider } from '@/components/cookies/CookieConsentProvider';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = sharedMetadata;
@@ -53,11 +54,13 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <AuthProvider>
-            <ToastProvider>
-              <ActionToastProvider>
-                <Layout>{children}</Layout>
-              </ActionToastProvider>
-            </ToastProvider>
+            <CookieConsentProvider>
+              <ToastProvider>
+                <ActionToastProvider>
+                  <Layout>{children}</Layout>
+                </ActionToastProvider>
+              </ToastProvider>
+            </CookieConsentProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

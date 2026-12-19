@@ -19,6 +19,7 @@ export const ActionToastProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [toasts, setToasts] = useState<ActionToastItem[]>([]);
   const seenNotificationIds = useRef(new Set<string>());
   const { user } = useAuth();
+  const userId = user?.id ?? null;
 
   const dismissActionToast = useCallback((id: string) => {
     setToasts(prev => prev.filter(t => t.id !== id));
@@ -38,7 +39,7 @@ export const ActionToastProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   // Sync with pending action-required notifications from backend when logged in
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
 
     let isMounted = true;
 
@@ -88,7 +89,7 @@ export const ActionToastProvider: React.FC<{ children: React.ReactNode }> = ({ c
       clearTimeout(timeout);
       clearInterval(interval);
     };
-  }, [user, showActionToast]);
+  }, [userId, showActionToast]);
 
   return (
     <ActionToastContext.Provider value={{ showActionToast, dismissActionToast, activeToasts: toasts }}>

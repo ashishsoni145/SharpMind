@@ -6,14 +6,14 @@ import { WorkspaceLoadingSkeleton } from '@/components/workspace/WorkspaceLoadin
 import { useAuth } from '@/lib/auth/auth-context';
 
 export default function HomePage() {
-  const { user, isLoading } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (!isLoading) {
-      router.replace(user ? '/app' : '/login');
+      router.replace(isAuthenticated ? '/app' : '/login');
     }
-  }, [isLoading, router, user]);
+  }, [isAuthenticated, isLoading, router]);
 
   return <WorkspaceLoadingSkeleton label="Opening SharpMind..." />;
 }
