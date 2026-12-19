@@ -9,8 +9,7 @@ import {
   AssembledContext,
   GuardrailCheckResult,
   EvaluationResult,
-  TutorCitation,
-  TutorMode,
+  Citation,
 } from '@sharpmind/types';
 
 export {
@@ -24,8 +23,7 @@ export {
   AssembledContext,
   GuardrailCheckResult,
   EvaluationResult,
-  TutorCitation,
-  TutorMode,
+  Citation,
 };
 
 export interface AiProviderAdapter {

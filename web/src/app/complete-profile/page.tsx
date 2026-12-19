@@ -37,7 +37,7 @@ function makeLocalProfile(userId: string, fullName: string, gradeId: string): St
       learningStylePreference: 'problem_solving_first',
       reminderPreferences: { email: true, dailyGoalPrompt: true },
     },
-    onboardingStatus: { currentStep: 1, isCompleted: false, nextAction: 'take_diagnostic' },
+    onboardingStatus: { currentStep: 1, isCompleted: false },
     knowledgeModelAttachment: { status: 'pending_initial_diagnostic' },
     createdAt: now,
     updatedAt: now,

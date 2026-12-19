@@ -61,7 +61,6 @@ export class IdentityService {
         daily_available_hours: 3.0,
         onboarding_completed: false,
         onboarding_step: 1,
-        next_action: 'complete_onboarding',
         knowledge_model_status: 'uncalibrated',
       })
       .select('id')

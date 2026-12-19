@@ -5,7 +5,7 @@ export const recordEvidenceSchema = z.object({
   conceptId: z.string().uuid().optional().nullable(),
   evidenceType: z.enum([
     'diagnostic_test', 'practice_question', 'assessment_submission',
-    'tutor_interaction', 'self_assessment', 'revision_drill',
+    'self_assessment', 'revision_drill',
     'revision_recall', 'revision_practice', 'mistake_retry',
     'flashcard_review', 'formula_review',
   ]),

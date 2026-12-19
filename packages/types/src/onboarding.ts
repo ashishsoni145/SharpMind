@@ -10,8 +10,7 @@ export type StudyTimeOfDay =
 export type LearningStyle =
   | 'problem_solving_first'
   | 'theory_first'
-  | 'visual_diagrams'
-  | 'socratic_tutor';
+  | 'visual_diagrams';
 
 export interface TargetExamGoal {
   examId: string;
@@ -55,7 +54,6 @@ export interface OnboardingStatus {
   currentStep: number;
   isCompleted: boolean;
   completedAt?: string;
-  nextAction: 'take_diagnostic' | 'go_to_dashboard' | 'setup_study_plan';
 }
 
 export interface StudentProfile {

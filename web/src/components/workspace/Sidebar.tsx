@@ -26,10 +26,9 @@ const NAVIGATION_GROUPS: NavGroup[] = [
     id: 'learn',
     title: 'Learning Engine',
     items: [
-      { id: 'dashboard', label: 'AI Next Action', href: '/app', icon: 'dashboard' },
+      { id: 'home', label: 'Home', href: '/app', icon: 'dashboard' },
       { id: 'classroom', label: 'Classroom', href: '/app/classroom', icon: 'classroom' },
       { id: 'library', label: 'Curriculum Library', href: '/app/library', icon: 'library' },
-      { id: 'tutor', label: 'AI Tutor / Doubt', href: '/app/tutor', icon: 'tutor' },
     ],
   },
   {

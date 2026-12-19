@@ -3,7 +3,7 @@ import { logger } from '../../lib/logger';
 import {
   AssembledContext,
   ContextSlice,
-  TutorCitation,
+  Citation,
 } from '../types';
 
 export interface ContextRetrievalOptions {
@@ -79,7 +79,7 @@ export class ContextAssembler {
     }
 
     // Build citations list
-    const citations: TutorCitation[] = selectedSlices.map(s => ({
+    const citations: Citation[] = selectedSlices.map(s => ({
       id: s.citationId,
       source: s.sourceType,
       chapterOrDoc: s.title,

@@ -38,7 +38,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({ settings, onSave }) =>
           Student Identity & Account Details
         </h2>
         <p className={styles.subtitle}>
-          Your public name and username are used for classroom discussions, leaderboards, and personalized AI tutor dialogues.
+          Your public name and username are used for classroom discussions and personalized workspace identity.
         </p>
       </div>
 

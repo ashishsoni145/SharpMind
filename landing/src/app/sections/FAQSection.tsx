@@ -12,10 +12,6 @@ const questions = [
     answer: 'Create an account to explore SharpMind. Current plan options and feature limits are shown in the app before you choose to upgrade.',
   },
   {
-    question: 'Does the AI tutor just give answers?',
-    answer: 'The tutor is designed to guide your reasoning with questions, explanations, and hints so you can build understanding instead of copying an answer.',
-  },
-  {
     question: 'How is it different from a question bank?',
     answer: 'SharpMind connects practice to your learning evidence. Your results update a personal knowledge model that informs what to learn and revise next.',
   },

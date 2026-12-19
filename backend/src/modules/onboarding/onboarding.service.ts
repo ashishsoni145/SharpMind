@@ -132,7 +132,6 @@ export class OnboardingService {
       profile_setup_completed: true,
       onboarding_step: 4,
       onboarding_completed_at: now,
-      next_action: 'take_diagnostic',
       knowledge_model_status: 'pending_initial_diagnostic',
       updated_at: now,
     };

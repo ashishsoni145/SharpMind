@@ -249,3 +249,29 @@ The Windows Actions workflow `.github/workflows/windows-desktop.yml` now builds 
   - `git diff --check`: exit 0 (CRLF normalization warnings only).
   - Live Supabase check confirmed `otp_send_logs`, `check_and_record_otp_send`, `cleanup_expired_otp_logs`, `profiles.username`, `student_profiles.profile_setup_completed`, and `complete_signup_profile` already exist in production.
   - Not verified: interactive browser E2E visual check / live tab-switch test on deployed URLs, `next lint` (still blocked by missing ESLint config).
+
+
+## Complete Removal of AI Tutor / Doubt & AI Next Action (Home Page Added) — 2026-12-19
+
+- **Permanent Engineering Rule:** Whenever removing a feature, remove it completely from codebase (UI, routes, components, adapters, API client, types, backend modules, tests, marketing copy) to database (live Supabase tables/columns/constraints + migration file).
+- **Database (`infra/supabase/migrations/20261219000001_remove_tutor_and_next_action.sql` — APPLIED LIVE to `vscprtuinxopistikpcs`):**
+  - Dropped `public.tutor_messages` and `public.tutor_sessions` (0 rows).
+  - Dropped `public.student_profiles.next_action`.
+  - Tightened `student_profiles_learning_style_preference_check` (removed `'socratic_tutor'`) and `evidence_logs_evidence_type_check` (removed `'tutor_interaction'`).
+  - Preserved `public.ai_audit_logs` (shared by `backend/src/ai/router/model-router.ts` for non-tutor AI tasks).
+- **AI Tutor / Doubt removed across monorepo:**
+  - Deleted `backend/src/modules/tutor/`, `backend/src/__tests__/ai-tutor.test.ts`, `web/src/app/app/tutor/`, `web/src/components/tutor/`, `web/src/lib/adapters/tutor/`, `web/src/lib/types/tutor.ts`, and all 4 `tutor.ts` type files (replaced with shared `ai.ts` containing only non-tutor AI orchestration types).
+  - Removed `/api/v1/tutor` mount in `backend/src/app.ts`, `tutor_session` ownership check in `backend/src/middleware/authorization.ts`, `tutor_*` task mappings/mocks/guardrails in `backend/src/ai/`, and `public readonly tutor` across all 3 `api-client` files.
+  - Cleaned `'socratic_tutor'` and `'tutor_interaction'` from schemas/types, `'tutor'` icon from `web/` and `landing/` `Icon.tsx`, Sidebar/TopBar/CommandPalette entries, `TopicDetailView.tsx` tutor button/labels, settings/upgrade copy, and `web/` + `landing/` marketing copy/metadata.
+- **AI Next Action removed & replaced with empty Home page:**
+  - Replaced `web/src/app/app/page.tsx` with an empty Home page (`return <div />;`) and cleared `web/src/app/app/page.module.css`.
+  - Updated Sidebar (`Home`), TopBar (`'/app': 'Home'`), CommandPalette (`Home`), and `WorkspacePlaceholder` default label (`Back to Home`).
+  - Removed `nextAction` / `next_action` across backend services/schemas, shared `onboarding.ts` types, `complete-profile/page.tsx`, and both student profile adapters.
+- **Verification:**
+  - Live Supabase confirmed `tutor_sessions` & `tutor_messages` & `student_profiles.next_action` gone, constraints tightened, `ai_audit_logs` preserved.
+  - Code audit confirmed 0 remaining `tutor`, `socratic`, `AI Next Action`, `next_action`, or `nextAction` hits across `web/src`, `backend/src`, `landing/src`, and `packages/`.
+  - `npm run typecheck:landing` (0), `npm run typecheck:web` (0), `npm run typecheck:backend` (0).
+  - Focused backend tests: 51/51 passed (`ai-guardrails`, `ai-orchestrator`, `otp-verification-flow`, `security-authorization`).
+  - Production builds: `landing` 16/16 (0), `web` 39/39 (0, `/app` = 162 B, `/app/tutor` removed), `backend` `tsc` + template copy (0).
+  - `git diff --check`: exit 0 (CRLF warnings only).
+  - Note: historical ADR (`docs/architecture/adr/0007-ai-orchestration-tutor-and-guardrails.md`) and old migration history files were intentionally left intact as immutable historical records.

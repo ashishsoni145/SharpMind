@@ -273,9 +273,9 @@ describe('SharpMind Email OTP Verification, Rate Limiting & Retention Suite', ()
         }),
       } as any);
 
-      // Attempt accessing verified-only AI tutor session
+      // Attempt accessing verified-only study materials endpoint
       const res = await request(app)
-        .post('/api/v1/tutor/sessions')
+        .post('/api/v1/materials')
         .set('Authorization', 'Bearer token_stale_profile')
         .send({})
         .expect(403);

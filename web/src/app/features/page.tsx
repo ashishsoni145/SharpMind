@@ -6,17 +6,15 @@ import styles from './page.module.css';
 export const metadata: Metadata = {
   title: 'Features',
   description:
-    'Explore every SharpMind feature — AI learning paths, Student Knowledge Model, smart assessments, mistake analysis, spaced repetition, AI Tutor, analytics, and more.',
+    'Explore every SharpMind feature — AI learning paths, Student Knowledge Model, smart assessments, mistake analysis, spaced repetition, analytics, and more.',
 };
 
 const featureCategories = [
   {
     category: 'Intelligence',
     features: [
-      { icon: '🧠', title: 'Student Knowledge Model', description: 'A dynamic, evidence-based model of everything you know, don\'t know, and are forgetting. Updated with every interaction — assessments, practice, and tutor sessions all feed the model.' },
+      { icon: '🧠', title: 'Student Knowledge Model', description: 'A dynamic, evidence-based model of everything you know, don\'t know, and are forgetting. Updated with every interaction — assessments and practice all feed the model.' },
       { icon: '🎯', title: 'Adaptive Learning Paths', description: 'AI generates a personalised study plan from your goals, curriculum, and current knowledge state. It re-optimises daily as your model updates.' },
-      { icon: '🤖', title: 'AI Tutor (Multi-Mode)', description: 'Explain mode for deep understanding, Quiz mode for active recall, Socratic mode for guided discovery, and Debug mode for working through mistakes step by step.' },
-      { icon: '🔮', title: 'Next Best Action', description: 'At any moment, SharpMind tells you exactly what to study next for maximum impact — based on forgetting curves, exam proximity, and knowledge gaps.' },
     ],
   },
   {

@@ -31,7 +31,7 @@ export function WorkspacePlaceholder({
   phaseBadge = 'Phase 02 Architecture',
   notice = 'This subsystem is linked with canonical Supabase persistence. Calibration & full engine workflow will unlock as diagnostic evidence is recorded.',
   features = [],
-  primaryActionLabel = 'Back to AI Next Action',
+  primaryActionLabel = 'Back to Home',
   primaryActionHref = '/app',
   children,
 }: WorkspacePlaceholderProps) {

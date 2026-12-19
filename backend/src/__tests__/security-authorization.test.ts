@@ -223,7 +223,7 @@ describe('SharpMind Security, Tenant Isolation & Anti-Leakage Suite', () => {
         });
 
         const failingRequest = {
-          taskType: 'tutor_socratic' as const,
+          taskType: 'question_generation' as const,
           messages: [{ role: 'user' as const, content: 'Test question' }],
         };
 

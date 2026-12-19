@@ -30,9 +30,9 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const items: CommandItem[] = useMemo(
     () => [
       {
-        id: 'dashboard',
-        label: 'Dashboard & AI Next Action',
-        description: 'Primary AI Academic OS next-action command center',
+        id: 'home',
+        label: 'Home',
+        description: 'Your SharpMind workspace home',
         category: 'Core',
         icon: 'dashboard',
         href: '/app',
@@ -52,15 +52,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         category: 'Core',
         icon: 'library',
         href: '/app/library',
-      },
-      {
-        id: 'tutor',
-        label: 'AI Tutor & Doubt Solver',
-        description: 'Socratic dialogue and step-by-step problem coaching',
-        category: 'Core',
-        icon: 'tutor',
-        href: '/app/tutor',
-        badge: 'Interactive',
       },
       {
         id: 'planner',

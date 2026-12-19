@@ -18,11 +18,10 @@ describe('AI Orchestrator & Model Router (Phase 06 Part 01)', () => {
 
   it('should successfully complete a text request using MockAiAdapter', async () => {
     const request: AiRequest = {
-      taskType: 'tutor_socratic',
+      taskType: 'solution_check',
       messages: [
         { role: 'user', content: 'What is Newton\'s third law?' },
       ],
-      metadata: { mode: 'socratic' },
     };
 
     const response = await orchestrator.complete(request);
@@ -76,7 +75,7 @@ describe('AI Orchestrator & Model Router (Phase 06 Part 01)', () => {
 
     const testOrchestrator = new AiOrchestrator(testRouter);
     const response = await testOrchestrator.complete({
-      taskType: 'tutor_explanation',
+      taskType: 'study_material_extraction',
       messages: [{ role: 'user', content: 'Explain kinetic energy' }],
     });
 
@@ -120,7 +119,7 @@ describe('AI Orchestrator & Model Router (Phase 06 Part 01)', () => {
   it('should enforce token rate limiting budget per student', async () => {
     const budgetRouter = new ModelRouter({
       primaryProvider: 'mock',
-      tokenBudgetPerMinute: 50, // Very low budget for test
+      tokenBudgetPerMinute: 25, // Very low budget for test
     });
     const budgetOrchestrator = new AiOrchestrator(budgetRouter);
 
@@ -128,7 +127,7 @@ describe('AI Orchestrator & Model Router (Phase 06 Part 01)', () => {
 
     // First call consumes tokens
     await budgetOrchestrator.complete({
-      taskType: 'tutor_explanation',
+      taskType: 'study_material_extraction',
       studentId,
       messages: [{ role: 'user', content: 'Short question' }],
     });
@@ -136,7 +135,7 @@ describe('AI Orchestrator & Model Router (Phase 06 Part 01)', () => {
     // Second call should exceed 50 token budget and throw
     await expect(
       budgetOrchestrator.complete({
-        taskType: 'tutor_explanation',
+        taskType: 'study_material_extraction',
         studentId,
         messages: [{ role: 'user', content: 'Another question that pushes past token limit' }],
       })

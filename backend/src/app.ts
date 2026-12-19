@@ -21,7 +21,6 @@ import { revisionRoutes } from './modules/revision/revision.routes';
 import { assessmentRoutes } from './modules/assessments/assessment.routes';
 import { mistakeRoutes } from './modules/mistakes/mistake.routes';
 import { readinessRoutes } from './modules/readiness/readiness.routes';
-import { tutorRoutes } from './modules/tutor/tutor.routes';
 import { materialRoutes } from './modules/materials/material.routes';
 import { focusRoutes } from './modules/focus/focus.routes';
 import { analyticsRoutes } from './modules/analytics/analytics.routes';
@@ -104,10 +103,7 @@ export const createApp = (): Express => {
   app.use(`${config.apiPrefix}/mistakes`, mistakeRoutes);
   app.use(`${config.apiPrefix}/readiness`, readinessRoutes);
 
-  // Phase 06: AI Orchestration & Socratic Tutor
-  app.use(`${config.apiPrefix}/tutor`, tutorRoutes);
-
-  // Phase 07: Study Material Intelligence, Focus Mode, Analytics & Notifications
+  // Study Material Intelligence, Focus Mode, Analytics & Notifications
   app.use(`${config.apiPrefix}/materials`, materialRoutes);
   app.use(`${config.apiPrefix}/focus`, focusRoutes);
   app.use(`${config.apiPrefix}/analytics`, analyticsRoutes);

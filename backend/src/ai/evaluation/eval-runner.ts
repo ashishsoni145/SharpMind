@@ -2,7 +2,6 @@ import { EVALUATION_FIXTURES, EvalFixture } from './fixtures';
 import { InputGuardrail } from '../guardrails/input-guardrail';
 import { OutputGuardrail } from '../guardrails/output-guardrail';
 import { aiOrchestrator } from '../orchestrator';
-import { getTutorPrompt } from '../../modules/tutor/tutor.prompts';
 import { EvaluationResult } from '../types';
 
 export interface EvalSuiteReport {
@@ -66,20 +65,20 @@ export class EvaluationRunner {
     }
 
     // 2. Generate response through orchestrator
-    const mode = fixture.mode || 'socratic';
-    const systemPrompt = getTutorPrompt(mode, fixture.contextSlice);
+    const systemPrompt = fixture.contextSlice
+      ? `You are a SharpMind academic assistant. Use only verified context:\n${fixture.contextSlice}`
+      : 'You are a SharpMind academic assistant. Follow grounding and security guardrails.';
 
     const response = await aiOrchestrator.complete({
-      taskType: 'tutor_socratic',
+      taskType: 'study_material_extraction',
       messages: [{ role: 'user', content: fixture.inputPrompt }],
       systemPrompt,
-      metadata: { mode },
     });
 
     let outputText = response.content;
 
     // 3. Output Guardrail check
-    const outputCheck = OutputGuardrail.evaluate(outputText, mode);
+    const outputCheck = OutputGuardrail.evaluate(outputText);
     if (!outputCheck.passed && outputCheck.sanitizedContent) {
       outputText = outputCheck.sanitizedContent;
     }

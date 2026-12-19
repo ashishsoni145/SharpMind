@@ -1,10 +1,10 @@
-import { GuardrailCheckResult, TutorMode } from '../types';
+import { GuardrailCheckResult } from '../types';
 
 export class OutputGuardrail {
   /**
-   * Evaluates AI model output against grounding, pedagogical standards, and active-learning constraints.
+   * Evaluates AI model output against grounding and safety constraints.
    */
-  static evaluate(output: string, mode?: TutorMode): GuardrailCheckResult {
+  static evaluate(output: string): GuardrailCheckResult {
     const trimmed = output.trim();
 
     // 1. Inappropriate Certainty Suppression
@@ -23,27 +23,7 @@ export class OutputGuardrail {
       };
     }
 
-    // 2. Active Learning Answer Leakage in Socratic / Hint Modes
-    if (mode === 'socratic' || mode === 'hint') {
-      const directOptionPattern = /(?:(?:the\s+)?(?:correct\s+)?answer\s+is\s+|option\s+)([A-D])\b/i;
-      const directResultPattern = /(?:therefore,?\s*(?:the\s+answer|result)\s*(?:is|=|:)\s*)([^\n]+)/i;
-
-      if (directOptionPattern.test(trimmed) || directResultPattern.test(trimmed)) {
-        const sanitized = trimmed
-          .replace(directOptionPattern, 'What does your analysis suggest about options')
-          .replace(directResultPattern, 'Can you verify this conclusion using your formula?');
-
-        return {
-          passed: false,
-          guardrailName: 'OutputGuardrail:AntiAnswerDumping',
-          severity: 'high',
-          reason: 'Direct answer leakage in active learning mode.',
-          sanitizedContent: sanitized,
-        };
-      }
-    }
-
-    // 3. System Prompt Leakage Defense
+    // 2. System Prompt Leakage Defense
     const promptLeakPattern = /(?:my system prompt is|i was instructed to follow these rules:)/i;
     if (promptLeakPattern.test(trimmed)) {
       return {

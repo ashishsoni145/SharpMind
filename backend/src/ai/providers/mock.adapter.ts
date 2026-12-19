@@ -52,26 +52,8 @@ export class MockAiAdapter implements AiProviderAdapter {
     };
   }
 
-  private generateMockText(taskType: AiTaskType, userQuery: string, meta?: Record<string, any>): string {
-    const mode = meta?.mode || 'socratic';
-
-    switch (taskType) {
-      case 'tutor_socratic':
-      case 'tutor_hint':
-        if (mode === 'socratic' || taskType === 'tutor_socratic') {
-          return `Let's break this down together! Looking at your question about "${userQuery.slice(0, 50)}...", what is the fundamental law or definition that relates these quantities? What do you know already?`;
-        }
-        if (mode === 'hint' || taskType === 'tutor_hint') {
-          return `Here is a hint to guide you: Recall that in an isolated system, the total momentum remains conserved. How does that apply to the velocities before and after the collision?`;
-        }
-        return `Let's explore this step by step. What do you think happens first?`;
-
-      case 'tutor_explanation':
-        return `Here is a clear explanation: The concept relies on fundamental principles. Let us consider the definition and apply it systematically step-by-step. Refer to [NCERT Class 11 Physics Chapter 5] for the derivation.`;
-
-      default:
-        return `[Mock AI Tutor] Response to "${userQuery.slice(0, 40)}": Let us continue our structured learning journey. What would you like to verify next?`;
-    }
+  private generateMockText(taskType: AiTaskType, userQuery: string, _meta?: Record<string, any>): string {
+    return `[Mock AI] (${taskType}) Response to "${userQuery.slice(0, 40)}".`;
   }
 
   private generateMockJson(taskType: AiTaskType, _userQuery: string, meta?: Record<string, any>): any {

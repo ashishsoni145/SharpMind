@@ -19,10 +19,9 @@ interface TopBarProps {
 }
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/app': 'AI Next Action',
+  '/app': 'Home',
   '/app/classroom': 'Classroom Stream',
   '/app/library': 'Curriculum Library',
-  '/app/tutor': 'AI Academic Tutor',
   '/app/planner': 'Study Planner',
   '/app/analytics': 'Analytics & Velocity',
   '/app/upgrade': 'SharpMind Pro',

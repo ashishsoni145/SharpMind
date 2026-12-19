@@ -13,9 +13,6 @@ import {
   MistakeRecord,
   StudentReadinessState,
   SimulationScenario,
-  TutorSession,
-  TutorMessage,
-  TutorMode,
   StudyMaterial,
   StudySession,
   AcademicHealthScore,
@@ -630,57 +627,6 @@ export class SharpMindApiClient {
       }>('/readiness/simulate', {
         method: 'POST',
         body: JSON.stringify(data),
-      });
-      return res.data!;
-    },
-  };
-
-  // Phase 06: Socratic AI Tutor & Orchestration Module
-  public readonly tutor = {
-    createSession: async (data: {
-      title?: string;
-      mode?: TutorMode;
-      subjectId?: string;
-      topicId?: string;
-      curriculumNodeId?: string;
-      contextMeta?: Record<string, any>;
-    }) => {
-      const res = await this.request<TutorSession>('/tutor/sessions', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
-      return res.data!;
-    },
-    listSessions: async (params?: { page?: number; limit?: number }) => {
-      const query = new URLSearchParams();
-      if (params?.page) query.set('page', params.page.toString());
-      if (params?.limit) query.set('limit', params.limit.toString());
-      const qs = query.toString() ? `?${query.toString()}` : '';
-      const res = await this.request<TutorSession[]>(`/tutor/sessions${qs}`);
-      return { sessions: res.data || [], total: (res as any).total || 0 };
-    },
-    getSession: async (sessionId: string) => {
-      const res = await this.request<{ session: TutorSession; messages: TutorMessage[] }>(
-        `/tutor/sessions/${sessionId}`
-      );
-      return res.data!;
-    },
-    sendMessage: async (
-      sessionId: string,
-      data: { message: string; imageUrl?: string; mode?: TutorMode }
-    ) => {
-      const res = await this.request<{ studentMessage: TutorMessage; assistantMessage: TutorMessage }>(
-        `/tutor/sessions/${sessionId}/messages`,
-        {
-          method: 'POST',
-          body: JSON.stringify(data),
-        }
-      );
-      return res.data!;
-    },
-    deleteSession: async (sessionId: string) => {
-      const res = await this.request<{ message: string }>(`/tutor/sessions/${sessionId}`, {
-        method: 'DELETE',
       });
       return res.data!;
     },

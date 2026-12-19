@@ -11,7 +11,7 @@ export type {
   SecuritySettings,
   UserSettings,
 } from './settings';
-export * from './tutor';
+export * from './ai';
 export * from './forms';
 export * from './files';
 export * from './graph';

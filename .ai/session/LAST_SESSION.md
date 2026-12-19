@@ -412,3 +412,12 @@ Added `.github/workflows/windows-desktop.yml` (push to `main` and manual dispatc
 - **Cookie system & policy:** Built self-contained cookie consent libraries, monochrome confirmation popup + customize preferences modal, live `/cookies` policy controls, updated December 2026 policies (`privacy@sharpmind.live`), and footer/sidebar triggers independently in `landing/` and `web/`. Functional toggles genuinely control persistence of theme and sidebar state when denied; analytics remains off by default until opt-in.
 - **Checks passed:** `typecheck:landing`, `typecheck:web`, `typecheck:backend` (all exit 0); `landing` static export 16/16 (exit 0); `web` static export 40/40 (exit 0); `git diff --check` (exit 0).
 - **Unverified / Next checkpoint:** Commit & deploy through the normal Git-triggered Vercel pipeline, then visually test the cookie confirmation popup, Customize modal, `/cookies` controls, and tab-switching inside `/app` on desktop & mobile. `graphify update .` previously refused to shrink `graph.json` due to missing `tree_sitter_sql`; install `graphifyy[sql]` if full SQL AST refreshes are desired.
+
+
+## 2026-12-19 — Complete Removal of AI Tutor / Doubt & AI Next Action
+
+- **Rule captured:** Always remove requested features completely from codebase to live database everywhere.
+- **Removed:** AI Tutor / Doubt (`tutor_sessions`, `tutor_messages`, `backend/src/modules/tutor`, `web/src/app/app/tutor`, `web/src/components/tutor`, `web/src/lib/adapters/tutor`, `tutor.ts` -> shared `ai.ts`, `api-client.tutor`, `'socratic_tutor'`/`'tutor_interaction'`, UI/icon/marketing refs) and AI Next Action (`student_profiles.next_action`, old `web/src/app/app/page.tsx` dashboard, `nextAction`/`next_action` across services/adapters/types/UI). Replaced `/app` with an empty **Home** page (`web/src/app/app/page.tsx`).
+- **Database migration applied live:** `infra/supabase/migrations/20261219000001_remove_tutor_and_next_action.sql` applied to `mindsharp` (`vscprtuinxopistikpcs`). Verified live: `tutor_sessions`, `tutor_messages`, and `student_profiles.next_action` removed; check constraints tightened; shared `ai_audit_logs` preserved.
+- **Verification:** `typecheck:landing`/`web`/`backend` (all 0), focused backend tests 51/51 passed, `landing` build 16/16 (0), `web` build 39/39 (0), `backend` build (0), `git diff --check` (0). Zero remaining refs across `web/src`, `backend/src`, `landing/src`, `packages/`.
+- **Next checkpoint:** Waiting for user instructions on what to build in the empty Home page (`/app`), or commit & deploy when ready.

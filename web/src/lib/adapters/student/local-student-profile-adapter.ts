@@ -56,7 +56,6 @@ export class LocalStudentProfileAdapter implements StudentProfileAdapter {
         ...profile.onboardingStatus,
         isCompleted: true,
         completedAt: new Date().toISOString(),
-        nextAction: 'take_diagnostic',
       },
       knowledgeModelAttachment: {
         status: 'pending_initial_diagnostic',

@@ -230,7 +230,6 @@ export class DiagnosticService {
       .from('student_profiles')
       .update({
         knowledge_model_status: 'initial_diagnostic_complete',
-        next_action: 'view_recommendations',
         last_calibrated_at: new Date().toISOString(),
       })
       .eq('id', session.studentId);

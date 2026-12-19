@@ -34,7 +34,6 @@ export interface StudentProfileResponse {
   profileSetupCompleted: boolean;
   onboardingStep: number;
   onboardingCompletedAt: string | null;
-  nextAction: string;
   knowledgeModelStatus: string;
   lastCalibratedAt: string | null;
 }
@@ -151,7 +150,6 @@ export class UserService {
       profileSetupCompleted: Boolean(sp.profile_setup_completed),
       onboardingStep: sp.onboarding_step,
       onboardingCompletedAt: sp.onboarding_completed_at,
-      nextAction: sp.next_action,
       knowledgeModelStatus: sp.knowledge_model_status,
       lastCalibratedAt: sp.last_calibrated_at,
     };
@@ -183,7 +181,6 @@ export class UserService {
       payload.learning_style_preference = data.learningStylePreference;
     if (data.reminderPreferences !== undefined)
       payload.reminder_preferences = data.reminderPreferences;
-    if (data.nextAction !== undefined) payload.next_action = data.nextAction;
 
     // Check if student_profile row exists
     const existing = await this.getStudentProfile(userId);

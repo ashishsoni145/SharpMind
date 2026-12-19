@@ -55,7 +55,6 @@ export class LocalSettingsAdapter implements SettingsAdapter {
         features: [
           'Full Classroom Syllabus Access',
           'NCERT Digital Library with Inbuilt Reader',
-          'Socratic AI Tutor (Baseline Reasoning)',
           'Interactive 3D Simulation Void',
           'Baseline Diagnostic Assessments',
         ],

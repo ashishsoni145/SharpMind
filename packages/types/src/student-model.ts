@@ -11,7 +11,6 @@ export type EvidenceType =
   | 'diagnostic_test'
   | 'practice_question'
   | 'assessment_submission'
-  | 'tutor_interaction'
   | 'self_assessment'
   | 'revision_drill'
   | 'revision_recall'

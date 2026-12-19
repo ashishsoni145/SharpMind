@@ -1,29 +1,8 @@
 // =============================================================================
-// AI Tutor & Orchestration Domain Types
+// Shared AI Orchestration Domain Types
 // =============================================================================
 
-export type TutorMode =
-  | 'teach'
-  | 'socratic'
-  | 'hint'
-  | 'practice'
-  | 'quiz'
-  | 'check_solution'
-  | 'explain_mistake'
-  | 'revision'
-  | 'viva'
-  | 'exam';
-
-export interface TutorModeInfo {
-  id: TutorMode;
-  label: string;
-  shortDesc: string;
-  icon: string;
-  badge?: string;
-  pedagogyRationale: string;
-}
-
-export interface TutorCitation {
+export interface Citation {
   id?: string;
   source: string;
   chapterOrDoc: string;
@@ -34,63 +13,9 @@ export interface TutorCitation {
   snippet?: string;
 }
 
-export interface TutorMessage {
-  id: string;
-  sessionId: string;
-  senderRole: 'student' | 'assistant' | 'system';
-  role?: 'user' | 'assistant' | 'student';
-  messageText: string;
-  content?: string;
-  imageUrl?: string;
-  mode?: TutorMode;
-  citations?: TutorCitation[];
-  groundedReferences?: TutorCitation[];
-  latencyMs?: number;
-  modelUsed?: string;
-  providerUsed?: string;
-  tokensUsed?: number;
-  createdAt: string;
-}
-
-export interface TutorContext {
-  subjectId?: string;
-  chapterId?: string;
-  topicId?: string;
-  topicTitle?: string;
-  grade?: string;
-  targetExam?: string;
-  conceptId?: string;
-  curriculumNodeId?: string;
-}
-
-export interface TutorSession {
-  id: string;
-  userId: string;
-  studentId?: string;
-  title: string;
-  subjectId?: string;
-  curriculumNodeId?: string;
-  topicId?: string;
-  currentMode: TutorMode;
-  mode?: TutorMode;
-  context?: TutorContext;
-  contextMeta?: Record<string, any>;
-  status?: string;
-  createdAt: string;
-  updatedAt: string;
-  messageCount?: number;
-}
-
-// -----------------------------------------------------------------------------
-// AI Orchestrator & Provider Types
-// -----------------------------------------------------------------------------
-
 export type AiProviderName = 'groq' | 'gemini' | 'openrouter' | 'mock';
 
 export type AiTaskType =
-  | 'tutor_socratic'
-  | 'tutor_explanation'
-  | 'tutor_hint'
   | 'question_generation'
   | 'test_analysis'
   | 'mistake_analysis'
@@ -104,7 +29,7 @@ export type AiTaskType =
 export interface AiMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;
-  images?: string[]; // base64 or URLs
+  images?: string[];
 }
 
 export interface AiRequest {
@@ -139,16 +64,12 @@ export interface AiResponse<T = any> {
   isFallback?: boolean;
 }
 
-// -----------------------------------------------------------------------------
-// Selective Context Retrieval Types
-// -----------------------------------------------------------------------------
-
 export interface ContextSlice {
   sourceType: 'curriculum' | 'knowledge_graph' | 'student_model' | 'mistake' | 'pyq' | 'material';
   citationId: string;
   title: string;
   content: string;
-  relevanceScore: number; // 0.0 to 1.0
+  relevanceScore: number;
   metadata?: Record<string, any>;
 }
 
@@ -157,12 +78,8 @@ export interface AssembledContext {
   slices: ContextSlice[];
   totalTokenEstimate: number;
   formattedContextString: string;
-  citations: TutorCitation[];
+  citations: Citation[];
 }
-
-// -----------------------------------------------------------------------------
-// Guardrail & Evaluation Types
-// -----------------------------------------------------------------------------
 
 export interface GuardrailCheckResult {
   passed: boolean;
@@ -176,7 +93,7 @@ export interface EvaluationResult {
   fixtureId: string;
   testName: string;
   passed: boolean;
-  score: number; // 0.0 to 1.0
+  score: number;
   metrics: {
     factualGroundingScore: number;
     answerLeakagePrevented: boolean;

@@ -13,7 +13,6 @@ export type IconName =
   | 'dashboard'
   | 'classroom'
   | 'library'
-  | 'tutor'
   | 'focus'
   | 'planner'
   | 'tests'
@@ -170,16 +169,6 @@ export const Icon: React.FC<IconProps> = ({
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
             <line x1="12" y1="6" x2="16" y2="6" />
             <line x1="12" y1="10" x2="16" y2="10" />
-          </>
-        );
-      case 'tutor':
-        return (
-          <>
-            <rect x="3" y="11" width="18" height="10" rx="2" />
-            <circle cx="12" cy="5" r="2" />
-            <path d="M12 7v4" />
-            <line x1="8" y1="15" x2="8" y2="17" />
-            <line x1="16" y1="15" x2="16" y2="17" />
           </>
         );
       case 'focus':

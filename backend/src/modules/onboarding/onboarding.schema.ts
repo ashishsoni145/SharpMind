@@ -29,7 +29,7 @@ export const completeOnboardingSchema = z.object({
     .enum(['early_morning', 'morning', 'afternoon', 'evening', 'night'])
     .default('evening'),
   learningStylePreference: z
-    .enum(['problem_solving_first', 'theory_first', 'visual_diagrams', 'socratic_tutor'])
+    .enum(['problem_solving_first', 'theory_first', 'visual_diagrams'])
     .default('problem_solving_first'),
   reminderPreferences: z
     .object({

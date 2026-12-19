@@ -7,7 +7,7 @@ const stats = [
   { end: 10000, suffix: '+', label: 'Concepts Mapped' },
   { end: 50, suffix: '+', label: 'Subjects Covered' },
   { end: 95, suffix: '%', label: 'Accuracy Improvement' },
-  { end: 24, suffix: '/7', label: 'AI Tutor Access' },
+  { end: 24, suffix: '/7', label: 'Workspace Access' },
 ];
 
 export function StatsSection() {

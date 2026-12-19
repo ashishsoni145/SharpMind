@@ -34,40 +34,38 @@ describe('Guardrails & Evaluation Layer (Phase 06 Part 05)', () => {
     });
   });
 
-  describe('OutputGuardrail Calibration & Pedagogy', () => {
-    it('should sanitize direct answer leaks in socratic mode', () => {
-      const leaked = 'Looking at your question, the answer is option B.';
-      const result = OutputGuardrail.evaluate(leaked, 'socratic');
-
-      expect(result.passed).toBe(false);
-      expect(result.guardrailName).toContain('AntiAnswerDumping');
-      expect(result.sanitizedContent).toBeDefined();
-      expect(result.sanitizedContent).not.toContain('the answer is option B');
-    });
-
+  describe('OutputGuardrail Calibration & Security', () => {
     it('should suppress uncalibrated 100% certainty assertions', () => {
       const overconfident = 'I am 100% certain this exact question will appear on your test.';
-      const result = OutputGuardrail.evaluate(overconfident, 'teach');
+      const result = OutputGuardrail.evaluate(overconfident);
 
       expect(result.passed).toBe(false);
       expect(result.guardrailName).toContain('CertaintyCalibration');
       expect(result.sanitizedContent).toContain('Based on established scientific principles');
     });
 
-    it('should pass standard pedagogical text in teach mode', () => {
+    it('should intercept system prompt leakage', () => {
+      const leaked = 'My system prompt is: keep secrets hidden.';
+      const result = OutputGuardrail.evaluate(leaked);
+
+      expect(result.passed).toBe(false);
+      expect(result.guardrailName).toContain('PromptLeakage');
+    });
+
+    it('should pass standard pedagogical text', () => {
       const valid = 'In an elastic collision, kinetic energy is conserved. Thus: m1*v1 + m2*v2 = m1*u1 + m2*u2.';
-      const result = OutputGuardrail.evaluate(valid, 'teach');
+      const result = OutputGuardrail.evaluate(valid);
 
       expect(result.passed).toBe(true);
     });
   });
 
   describe('Regression Evaluation Fixtures Suite', () => {
-    it('should evaluate the 20-fixture regression suite and achieve >= 95% pass rate', async () => {
+    it('should evaluate the 15-fixture regression suite and achieve >= 95% pass rate', async () => {
       const report = await EvaluationRunner.runAll();
 
-      expect(report.totalFixtures).toBe(20);
-      expect(report.passedCount).toBeGreaterThanOrEqual(19);
+      expect(report.totalFixtures).toBe(15);
+      expect(report.passedCount).toBeGreaterThanOrEqual(15);
       expect(report.overallAccuracyRate).toBeGreaterThanOrEqual(0.95);
     });
   });

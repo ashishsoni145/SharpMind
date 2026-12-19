@@ -16,7 +16,7 @@ import { logger } from '../../lib/logger';
 import { supabase } from '../../db/client';
 
 export class AiServiceUnavailableError extends Error {
-  constructor(message = 'AI tutoring services are temporarily unavailable. Please try again shortly.') {
+  constructor(message = 'AI services are temporarily unavailable. Please try again shortly.') {
     super(message);
     this.name = 'AiServiceUnavailableError';
   }
@@ -53,24 +53,6 @@ export class ModelRouter {
       primaryProvider: (env.AI_PROVIDER_PRIMARY as AiProviderName) || (isMockAllowed ? 'mock' : 'gemini'),
       fallbackProviders: defaultFallbacks,
       taskModelMapping: {
-        tutor_socratic: {
-          primaryModel: 'llama-3.3-70b-versatile',
-          fallbackModel: 'gemini-1.5-flash',
-          temperature: 0.6,
-          maxTokens: 800,
-        },
-        tutor_explanation: {
-          primaryModel: 'gemini-1.5-flash',
-          fallbackModel: 'llama-3.3-70b-versatile',
-          temperature: 0.4,
-          maxTokens: 1200,
-        },
-        tutor_hint: {
-          primaryModel: 'llama-3.3-70b-versatile',
-          fallbackModel: 'gemini-1.5-flash',
-          temperature: 0.5,
-          maxTokens: 500,
-        },
         question_generation: {
           primaryModel: 'gemini-1.5-flash',
           fallbackModel: 'llama-3.3-70b-versatile',

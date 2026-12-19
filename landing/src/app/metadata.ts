@@ -30,7 +30,6 @@ export const sharedMetadata: Metadata = {
     'NEET preparation',
     'CBSE',
     'ICSE',
-    'AI tutor',
     'smart revision',
     'mistake analysis',
     'knowledge graph',

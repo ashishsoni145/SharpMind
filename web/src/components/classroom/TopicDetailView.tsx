@@ -486,10 +486,6 @@ export const TopicDetailView: React.FC<TopicDetailViewProps> = ({
             <span style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)' }}>
               Verified examination questions with authentic provenance ({questions.length} Total)
             </span>
-            <Button href={`/app/tutor?topic=${encodeURIComponent(topic.title)}`} size="sm" variant="outline">
-              <Icon name="tutor" size="xs" />
-              <span>Practice with Socratic Tutor</span>
-            </Button>
           </div>
 
           {/* Exam Filter Pills */}
@@ -705,7 +701,7 @@ export const TopicDetailView: React.FC<TopicDetailViewProps> = ({
                         onClick={() => toggleHint(q.id)}
                       >
                         <Icon name="lightbulb" size="xs" />
-                        <span>{isHintOpen ? 'Hide Socratic Hint' : 'View Socratic Hint'}</span>
+                        <span>{isHintOpen ? 'Hide Hint' : 'View Hint'}</span>
                       </button>
                     )}
 
@@ -724,7 +720,7 @@ export const TopicDetailView: React.FC<TopicDetailViewProps> = ({
                   {/* Hint Reveal */}
                   {isHintOpen && (
                     <div className={styles.hintBox}>
-                      <strong>Socratic Guide: </strong>
+                      <strong>Hint: </strong>
                       {q.hint}
                     </div>
                   )}

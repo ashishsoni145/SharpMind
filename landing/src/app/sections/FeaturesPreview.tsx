@@ -29,11 +29,6 @@ const features = [
     description:
       'Scientifically-timed revision that fights forgetting. SharpMind knows when you\'re about to forget and intervenes.',
   },
-  {
-    title: 'AI Tutor',
-    description:
-      'An always-available tutor that explains, guides, and asks the right questions — never just gives away answers.',
-  },
 ];
 
 export function FeaturesPreview() {

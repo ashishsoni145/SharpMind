@@ -55,7 +55,6 @@ export type ProtectedResourceType =
   | 'submission'
   | 'diagnostic_session'
   | 'mistake'
-  | 'tutor_session'
   | 'study_session'
   | 'material'
   | 'file';
@@ -116,16 +115,6 @@ export const requireResourceOwner = (resourceType: ProtectedResourceType, idPara
             .eq('id', resourceId)
             .maybeSingle();
           if (!data) return next(new NotFoundError('Mistake record not found'));
-          ownerStudentId = data.student_id;
-          break;
-        }
-        case 'tutor_session': {
-          const { data } = await supabase
-            .from('tutor_sessions')
-            .select('student_id')
-            .eq('id', resourceId)
-            .maybeSingle();
-          if (!data) return next(new NotFoundError('Tutor session not found'));
           ownerStudentId = data.student_id;
           break;
         }

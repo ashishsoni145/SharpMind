@@ -34,7 +34,6 @@ export class SupabaseStudentProfileAdapter implements StudentProfileAdapter {
           onboarding_completed,
           onboarding_step,
           onboarding_completed_at,
-          next_action,
           knowledge_model_status,
           last_calibrated_at,
           created_at,
@@ -82,7 +81,6 @@ export class SupabaseStudentProfileAdapter implements StudentProfileAdapter {
           currentStep: Number(profileRow.onboarding_step) || 1,
           isCompleted: Boolean(profileRow.onboarding_completed),
           completedAt: (profileRow.onboarding_completed_at as string) || undefined,
-          nextAction: (profileRow.next_action as StudentProfile['onboardingStatus']['nextAction']) || 'take_diagnostic',
         },
         knowledgeModelAttachment: {
           status: (profileRow.knowledge_model_status as StudentProfile['knowledgeModelAttachment']['status']) || 'pending_initial_diagnostic',
@@ -153,7 +151,6 @@ export class SupabaseStudentProfileAdapter implements StudentProfileAdapter {
         ...profile.onboardingStatus,
         isCompleted: true,
         completedAt,
-        nextAction: 'take_diagnostic',
       },
       knowledgeModelAttachment: {
         status: 'pending_initial_diagnostic',
@@ -186,7 +183,6 @@ export class SupabaseStudentProfileAdapter implements StudentProfileAdapter {
           profile_setup_completed: true,
           onboarding_step: 5,
           onboarding_completed_at: completedAt,
-          next_action: 'take_diagnostic',
           knowledge_model_status: 'pending_initial_diagnostic',
           updated_at: completedAt,
         },

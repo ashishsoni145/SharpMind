@@ -45,7 +45,7 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
         <div className={styles.upgradeText}>
           <span className={styles.upgradeTitle}>Unlock SharpMind Pro Intelligence</span>
           <span className={styles.upgradeDesc}>
-            Deep Bayesian mastery modeling, unlimited Socratic voice viva, full-length timed CBT test series, and personalized mistake coach.
+            Deep Bayesian mastery modeling, full-length timed CBT test series, and personalized mistake coach.
           </span>
         </div>
 

@@ -34,7 +34,7 @@ export const updateStudentProfileSchema = z.object({
     .enum(['early_morning', 'morning', 'afternoon', 'evening', 'night'])
     .optional(),
   learningStylePreference: z
-    .enum(['problem_solving_first', 'theory_first', 'visual_diagrams', 'socratic_tutor'])
+    .enum(['problem_solving_first', 'theory_first', 'visual_diagrams'])
     .optional(),
   reminderPreferences: z
     .object({
@@ -44,7 +44,6 @@ export const updateStudentProfileSchema = z.object({
       studyReminders: z.boolean().optional(),
     })
     .optional(),
-  nextAction: z.string().optional(),
 });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

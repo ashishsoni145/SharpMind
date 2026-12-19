@@ -35,9 +35,10 @@ Product areas and implementation status across platforms and workspaces:
 | Shared Domain Types | `packages/types` (`@sharpmind/types`) | Implemented (Phase 02–07) |
 | Shared API Client SDK | `packages/api-client` (`@sharpmind/api-client`) | Implemented (Phase 02–07) |
 | Database & Persistence (Supabase) | `infra/supabase/migrations/` (41 tables, 100% RLS) | Implemented (Phase 01–07) |
-| AI Orchestration & Model Router | `backend/src/ai/router`, `backend/src/ai/providers` | Implemented (Phase 06–07) |
+| AI Orchestration & Model Router | `backend/src/ai/router`, `backend/src/ai/providers` | Implemented (Phase 06–07; AI Tutor removed 2026-12-19) |
 | Selective Context Retrieval & Provenance | `backend/src/ai/retrieval/context-assembler.ts` | Implemented (Phase 06) |
-| Socratic AI Tutor Engine (10 Modes) | `backend/src/modules/tutor`, `web/src/app/app/tutor` | Implemented (Phase 06) |
+| AI Tutor / Doubt | — | **Removed** (2026-12-19, codebase + live DB) |
+| Home Page (`/app`) | `web/src/app/app/page.tsx` | Empty placeholder (AI Next Action removed 2026-12-19) |
 | Specialized Domain AI Agents | `backend/src/ai/agents/` | Implemented (Phase 06–07) |
 | AI Guardrails & Evaluation Suite | `backend/src/ai/guardrails/`, `backend/src/ai/evaluation/` | Implemented (Phase 06) |
 | Classroom Collaboration & Mentorship | `backend/src/modules/classroom` | Planned (Phase 08) |
