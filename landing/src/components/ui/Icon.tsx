@@ -14,12 +14,10 @@ export type IconName =
   | 'classroom'
   | 'library'
   | 'focus'
-  | 'planner'
   | 'tests'
   | 'mistakes'
   | 'revision'
   | 'readiness'
-  | 'analytics'
   | 'upgrade'
   | 'settings'
   // Affordances & Controls
@@ -179,7 +177,6 @@ export const Icon: React.FC<IconProps> = ({
             <path d="M10 2h4" />
           </>
         );
-      case 'planner':
       case 'calendar':
         return (
           <>
@@ -222,15 +219,6 @@ export const Icon: React.FC<IconProps> = ({
             <circle cx="12" cy="12" r="10" />
             <circle cx="12" cy="12" r="6" />
             <circle cx="12" cy="12" r="2" />
-          </>
-        );
-      case 'analytics':
-        return (
-          <>
-            <line x1="18" y1="20" x2="18" y2="10" />
-            <line x1="12" y1="20" x2="12" y2="4" />
-            <line x1="6" y1="20" x2="6" y2="14" />
-            <line x1="3" y1="20" x2="21" y2="20" />
           </>
         );
       case 'upgrade':

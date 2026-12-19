@@ -421,3 +421,11 @@ Added `.github/workflows/windows-desktop.yml` (push to `main` and manual dispatc
 - **Database migration applied live:** `infra/supabase/migrations/20261219000001_remove_tutor_and_next_action.sql` applied to `mindsharp` (`vscprtuinxopistikpcs`). Verified live: `tutor_sessions`, `tutor_messages`, and `student_profiles.next_action` removed; check constraints tightened; shared `ai_audit_logs` preserved.
 - **Verification:** `typecheck:landing`/`web`/`backend` (all 0), focused backend tests 51/51 passed, `landing` build 16/16 (0), `web` build 39/39 (0), `backend` build (0), `git diff --check` (0). Zero remaining refs across `web/src`, `backend/src`, `landing/src`, `packages/`.
 - **Next checkpoint:** Waiting for user instructions on what to build in the empty Home page (`/app`), or commit & deploy when ready.
+
+
+## 2026-12-19 — Complete Removal of Study Planner & Analytics
+
+- **Removed everywhere (codebase + live DB):** `backend/src/modules/planner`, `backend/src/modules/analytics`, `review-analytics.agent.ts`, `planner.test.ts`, `academic-analytics.test.ts`, `web/src/app/app/planner`, `web/src/app/app/analytics`, routes in `backend/src/app.ts`, `api-client` namespaces, shared `ai.ts`/`phase7.ts`/`student-model.ts` types (including `todaysPlan`), `focus` `task_id` linkage, Sidebar/TopBar/CommandPalette entries, `'planner'`/`'analytics'` icons, and marketing feature cards. Cookie-consent `analytics` preference category intentionally preserved.
+- **Database migration applied live:** `infra/supabase/migrations/20261219000002_remove_planner_and_analytics.sql` applied to `mindsharp` (`vscprtuinxopistikpcs`). Dropped `study_sessions.task_id`, `plan_sessions`, `planner_tasks`, `study_plans`, and `academic_reviews` (verified absent via SQL).
+- **Verification:** `typecheck:landing`/`web`/`backend` (all 0), backend AI tests 17/17 passed, `landing` build 16/16 (0), `web` build 37/37 (0), `backend` build (0), `git diff --check` (0). Zero remaining refs across `web/src`, `backend/src`, `landing/src`, `packages/`.
+- **Next checkpoint:** Commit & deploy when ready, or tell me what to build inside the empty `/app` Home page.

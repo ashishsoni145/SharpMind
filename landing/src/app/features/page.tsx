@@ -6,7 +6,7 @@ import styles from './page.module.css';
 export const metadata: Metadata = {
   title: 'Features',
   description:
-    'Explore every SharpMind feature — AI learning paths, Student Knowledge Model, smart assessments, mistake analysis, spaced repetition, analytics, and more.',
+    'Explore every SharpMind feature — AI learning paths, Student Knowledge Model, smart assessments, mistake analysis, spaced repetition, and more.',
 };
 
 const featureCategories = [
@@ -29,9 +29,7 @@ const featureCategories = [
   {
     category: 'Tracking & Readiness',
     features: [
-      { icon: '📊', title: 'Deep Analytics', description: 'Track mastery by subject, topic, and concept. Visualise learning velocity, time spent, accuracy trends, and knowledge coverage in real-time dashboards.' },
       { icon: '✅', title: 'Exam Readiness Score', description: 'A continuously-updated score that tells you exactly how prepared you are for each upcoming exam — broken down by topic and question type.' },
-      { icon: '📅', title: 'Smart Planner', description: 'AI-generated daily and weekly study plans that balance new learning, practice, revision, and rest. Automatically adjusts when life happens.' },
       { icon: '🌐', title: 'Cross-Platform Sync', description: 'One canonical academic state across web, Android, iOS, Windows, and macOS. Start on your phone during commute, continue on desktop at home.' },
     ],
   },

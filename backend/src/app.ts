@@ -16,14 +16,12 @@ import { questionRoutes } from './modules/questions/question.routes';
 import { studentModelRoutes } from './modules/student-model/student-model.routes';
 import { diagnosticRoutes } from './modules/diagnostic/diagnostic.routes';
 import { backlogRoutes } from './modules/backlog/backlog.routes';
-import { plannerRoutes } from './modules/planner/planner.routes';
 import { revisionRoutes } from './modules/revision/revision.routes';
 import { assessmentRoutes } from './modules/assessments/assessment.routes';
 import { mistakeRoutes } from './modules/mistakes/mistake.routes';
 import { readinessRoutes } from './modules/readiness/readiness.routes';
 import { materialRoutes } from './modules/materials/material.routes';
 import { focusRoutes } from './modules/focus/focus.routes';
-import { analyticsRoutes } from './modules/analytics/analytics.routes';
 import { notificationRoutes } from './modules/notifications/notification.routes';
 import { authRoutes } from './modules/auth/auth.routes';
 
@@ -95,7 +93,6 @@ export const createApp = (): Express => {
   app.use(`${config.apiPrefix}/student-model`, studentModelRoutes);
   app.use(`${config.apiPrefix}/diagnostic`, diagnosticRoutes);
   app.use(`${config.apiPrefix}/backlog`, backlogRoutes);
-  app.use(`${config.apiPrefix}/planner`, plannerRoutes);
   app.use(`${config.apiPrefix}/revision`, revisionRoutes);
 
   // Phase 05: Assessment, Mistakes & Exam Readiness
@@ -103,10 +100,9 @@ export const createApp = (): Express => {
   app.use(`${config.apiPrefix}/mistakes`, mistakeRoutes);
   app.use(`${config.apiPrefix}/readiness`, readinessRoutes);
 
-  // Study Material Intelligence, Focus Mode, Analytics & Notifications
+  // Study Material Intelligence, Focus Mode & Notifications
   app.use(`${config.apiPrefix}/materials`, materialRoutes);
   app.use(`${config.apiPrefix}/focus`, focusRoutes);
-  app.use(`${config.apiPrefix}/analytics`, analyticsRoutes);
   app.use(`${config.apiPrefix}/notifications`, notificationRoutes);
 
   // Catch-all 404 handler

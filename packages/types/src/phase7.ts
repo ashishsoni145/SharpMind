@@ -1,5 +1,5 @@
 // =============================================================================
-// Phase 07 Domain Types: Study Materials, Visuals, Focus, Analytics, Notifications
+// Phase 07 Domain Types: Study Materials, Visuals, Focus, Notifications
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -122,7 +122,6 @@ export interface StudySession {
   studentId: string;
   subjectId?: string;
   curriculumNodeId?: string;
-  taskId?: string;
   objective: string;
   targetDurationMinutes: number;
   actualDurationSeconds: number;
@@ -137,56 +136,7 @@ export interface StudySession {
 }
 
 // -----------------------------------------------------------------------------
-// 4. Academic Analytics & Review Surfaces
-// -----------------------------------------------------------------------------
-
-export type HealthDimensionStatus = 'healthy' | 'attention' | 'critical' | 'uncalibrated';
-
-export interface HealthDimension {
-  id: 'syllabus' | 'knowledge' | 'revision' | 'exam' | 'time' | 'performance' | 'consistency';
-  label: string;
-  score: number; // 0 to 100
-  weight: number; // 0.0 to 1.0
-  explanation: string;
-  status: HealthDimensionStatus;
-}
-
-export interface AcademicHealthScore {
-  overallScore: number; // 0 to 100
-  gradeLabel: string; // e.g., 'Target Track: Advanced Mastery'
-  dimensions: HealthDimension[];
-  lastUpdated: string;
-}
-
-export interface DailyDebrief {
-  id: string;
-  studentId: string;
-  reviewDate: string;
-  healthScore: number;
-  studyHoursToday: number;
-  questionsAttemptedToday: number;
-  accuracyRateToday: number;
-  highlights: string[];
-  celebratedWins: string[];
-  areasNeedingAttention: string[];
-  actionableNextSteps: string[];
-}
-
-export interface WeeklyReview {
-  id: string;
-  studentId: string;
-  weekStartDate: string;
-  weekEndDate: string;
-  healthScore: number;
-  totalStudyHours: number;
-  weeklyVelocity: number; // topics mastered per week
-  subjectAllocation: Record<string, number>; // subjectId -> hours
-  masteryDeltas: Record<string, number>; // subjectId -> delta score
-  strategicRecommendations: string[];
-}
-
-// -----------------------------------------------------------------------------
-// 5. Notifications & Action Required Toasts
+// 4. Notifications & Action Required Toasts
 // -----------------------------------------------------------------------------
 
 export type NotificationType =

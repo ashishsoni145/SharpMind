@@ -15,9 +15,6 @@ import {
   SimulationScenario,
   StudyMaterial,
   StudySession,
-  AcademicHealthScore,
-  DailyDebrief,
-  WeeklyReview,
   NotificationRecord,
   NotificationPreferences,
 } from '@sharpmind/types';
@@ -436,36 +433,6 @@ export class SharpMindApiClient {
     },
   };
 
-  // Adaptive Planner Module
-  public readonly planner = {
-    getToday: async (studentId: string) => {
-      const res = await this.request<any>(`/planner/${studentId}/today`);
-      return res.data!;
-    },
-    getTomorrow: async (studentId: string) => {
-      const res = await this.request<any>(`/planner/${studentId}/tomorrow`);
-      return res.data!;
-    },
-    getWeek: async (studentId: string) => {
-      const res = await this.request<any>(`/planner/${studentId}/week`);
-      return res.data!;
-    },
-    replan: async (studentId: string, fromDate?: string) => {
-      const res = await this.request<any>(`/planner/${studentId}/replan`, {
-        method: 'POST',
-        body: JSON.stringify({ fromDate }),
-      });
-      return res.data!;
-    },
-    updateTask: async (studentId: string, sessionId: string, taskId: string, status: string) => {
-      const res = await this.request<any>(
-        `/planner/${studentId}/sessions/${sessionId}/tasks/${taskId}`,
-        { method: 'PATCH', body: JSON.stringify({ status }) }
-      );
-      return res.data!;
-    },
-  };
-
   // Revision Engine Module
   public readonly revision = {
     getDue: async (studentId: string, params?: { subjectId?: string; limit?: number }) => {
@@ -738,28 +705,6 @@ export class SharpMindApiClient {
         total: (res as any).total || 0,
         stats: (res as any).stats || { totalCompletedMinutes: 0, completedCount: 0, averageProductivity: 0 },
       };
-    },
-  };
-
-  // Academic Analytics & Review Module
-  public readonly analytics = {
-    getHealthScore: async () => {
-      const res = await this.request<AcademicHealthScore>('/analytics/health-score');
-      return res.data!;
-    },
-    getDailyDebrief: async (params?: { date?: string }) => {
-      const query = new URLSearchParams();
-      if (params?.date) query.set('date', params.date);
-      const qs = query.toString() ? `?${query.toString()}` : '';
-      const res = await this.request<DailyDebrief>(`/analytics/debrief${qs}`);
-      return res.data!;
-    },
-    getWeeklyReview: async (params?: { weekStartDate?: string }) => {
-      const query = new URLSearchParams();
-      if (params?.weekStartDate) query.set('weekStartDate', params.weekStartDate);
-      const qs = query.toString() ? `?${query.toString()}` : '';
-      const res = await this.request<WeeklyReview>(`/analytics/weekly-review${qs}`);
-      return res.data!;
     },
   };
 

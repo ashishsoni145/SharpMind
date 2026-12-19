@@ -23,7 +23,6 @@ export class FocusService {
       actual_duration_seconds: 0,
       subject_id: input.subjectId || null,
       curriculum_node_id: input.curriculumNodeId || null,
-      task_id: input.taskId || null,
       status: 'active',
       started_at: new Date().toISOString(),
       interruptions: 0,
@@ -210,19 +209,6 @@ export class FocusService {
       }
     }
 
-    // Check-off linked planner task if objective was achieved
-    if (session.task_id && input.reflection?.completedObjective) {
-      try {
-        await supabase
-          .from('planner_tasks')
-          .update({ status: 'completed', updated_at: endedAt })
-          .eq('id', session.task_id)
-          .eq('student_id', studentId);
-      } catch (err: any) {
-        logger.warn({ err: err.message }, 'Failed to mark linked planner task completed');
-      }
-    }
-
     return this.mapSessionRow(updated);
   }
 
@@ -290,7 +276,6 @@ export class FocusService {
       studentId: row.student_id,
       subjectId: row.subject_id || undefined,
       curriculumNodeId: row.curriculum_node_id || undefined,
-      taskId: row.task_id || undefined,
       objective: row.objective,
       targetDurationMinutes: row.target_duration_minutes,
       actualDurationSeconds: row.actual_duration_seconds,

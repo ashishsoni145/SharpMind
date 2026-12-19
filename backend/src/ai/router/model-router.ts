@@ -83,12 +83,6 @@ export class ModelRouter {
           temperature: 0.2,
           maxTokens: 2500,
         },
-        planner_advisor: {
-          primaryModel: 'gemini-1.5-flash',
-          fallbackModel: 'llama-3.3-70b-versatile',
-          temperature: 0.3,
-          maxTokens: 1000,
-        },
         revision_recommendation: {
           primaryModel: 'gemini-1.5-flash',
           fallbackModel: 'llama-3.3-70b-versatile',
@@ -100,12 +94,6 @@ export class ModelRouter {
           fallbackModel: 'llama-3.3-70b-versatile',
           temperature: 0.1,
           maxTokens: 1000,
-        },
-        academic_review: {
-          primaryModel: 'gemini-1.5-flash',
-          fallbackModel: 'llama-3.3-70b-versatile',
-          temperature: 0.2,
-          maxTokens: 1500,
         },
       },
       timeoutMs: 25000,

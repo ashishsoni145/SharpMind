@@ -21,10 +21,8 @@ export type AiTaskType =
   | 'mistake_analysis'
   | 'solution_check'
   | 'study_material_extraction'
-  | 'planner_advisor'
   | 'revision_recommendation'
-  | 'guardrail_eval'
-  | 'academic_review';
+  | 'guardrail_eval';
 
 export interface AiMessage {
   role: 'system' | 'user' | 'assistant';

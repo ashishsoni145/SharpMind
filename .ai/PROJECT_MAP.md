@@ -19,7 +19,7 @@ Product areas and implementation status across platforms and workspaces:
 | Persistent Student Model (BKT/Decay) | `backend/src/modules/student-model` | Implemented (Phase 04) |
 | Diagnostic Assessment Flow | `backend/src/modules/diagnostic` | Implemented (Phase 04) |
 | Adaptive Academic Backlog | `backend/src/modules/backlog` | Implemented (Phase 04) |
-| Adaptive Study Planner & Agenda | `backend/src/modules/planner` | Implemented (Phase 04) |
+| Adaptive Study Planner & Agenda | — | **Removed** (2026-12-19, codebase + live DB) |
 | Spaced Repetition (SM-2) Engine | `backend/src/modules/revision` | Implemented (Phase 04) |
 | Question Domain & Adaptive Selection | `backend/src/modules/questions` | Implemented (Phase 05) |
 | Assessment Engine & NTA Test Runner | `backend/src/modules/assessments`, `web/src/app/app/tests` | Implemented (Phase 05) |
@@ -29,7 +29,7 @@ Product areas and implementation status across platforms and workspaces:
 | Study Material Intelligence | `backend/src/modules/materials`, `backend/src/ai/agents/study-material.agent.ts` | Implemented (Phase 07) |
 | Interactive Visual-Learning Framework | `web/src/components/visual/visual-simulation.contract.ts` | Implemented (Phase 07) |
 | Focus Mode & Effort Telemetry | `backend/src/modules/focus`, `web/src/app/app/focus` | Implemented (Phase 07) |
-| Academic Analytics & Health Score | `backend/src/modules/analytics`, `web/src/app/app/analytics` | Implemented (Phase 07) |
+| Academic Analytics & Health Score | — | **Removed** (2026-12-19, codebase + live DB) |
 | Notification & Reminder Infrastructure | `backend/src/modules/notifications`, `web/src/components/ui/Toast` | Implemented (Phase 07) |
 | Action Required Toast System | `web/src/components/ui/Toast/ActionToast.tsx` | Implemented (Phase 07) |
 | Shared Domain Types | `packages/types` (`@sharpmind/types`) | Implemented (Phase 02–07) |

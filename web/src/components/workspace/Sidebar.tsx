@@ -31,14 +31,6 @@ const NAVIGATION_GROUPS: NavGroup[] = [
       { id: 'library', label: 'Curriculum Library', href: '/app/library', icon: 'library' },
     ],
   },
-  {
-    id: 'academic',
-    title: 'Academic Intelligence',
-    items: [
-      { id: 'planner', label: 'Study Planner', href: '/app/planner', icon: 'planner' },
-      { id: 'analytics', label: 'Analytics', href: '/app/analytics', icon: 'analytics' },
-    ],
-  },
 ];
 
 interface SidebarProps {

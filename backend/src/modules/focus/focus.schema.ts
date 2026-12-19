@@ -5,7 +5,6 @@ export const startSessionSchema = z.object({
   targetDurationMinutes: z.coerce.number().int().min(5).max(180).default(25),
   subjectId: z.string().optional(),
   curriculumNodeId: z.string().uuid().optional(),
-  taskId: z.string().uuid().optional(),
 });
 
 export const logInterruptionSchema = z.object({

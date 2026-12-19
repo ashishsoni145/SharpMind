@@ -54,22 +54,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         href: '/app/library',
       },
       {
-        id: 'planner',
-        label: 'Study Planner & Agenda',
-        description: 'Adaptive study schedules aligned with exam milestones',
-        category: 'Academic Intelligence',
-        icon: 'planner',
-        href: '/app/planner',
-      },
-      {
-        id: 'analytics',
-        label: 'Academic Analytics',
-        description: 'Time distribution, accuracy rates, and pacing telemetry',
-        category: 'Academic Intelligence',
-        icon: 'analytics',
-        href: '/app/analytics',
-      },
-      {
         id: 'upgrade',
         label: 'SharpMind Pro Membership',
         description: 'Explore multi-model AI reasoning and custom mocks',

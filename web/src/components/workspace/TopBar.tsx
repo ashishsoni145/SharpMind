@@ -22,8 +22,6 @@ const ROUTE_TITLES: Record<string, string> = {
   '/app': 'Home',
   '/app/classroom': 'Classroom Stream',
   '/app/library': 'Curriculum Library',
-  '/app/planner': 'Study Planner',
-  '/app/analytics': 'Analytics & Velocity',
   '/app/upgrade': 'SharpMind Pro',
   '/app/profile': 'Student Profile',
   '/profile': 'Student Profile',

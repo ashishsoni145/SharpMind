@@ -275,3 +275,23 @@ The Windows Actions workflow `.github/workflows/windows-desktop.yml` now builds 
   - Production builds: `landing` 16/16 (0), `web` 39/39 (0, `/app` = 162 B, `/app/tutor` removed), `backend` `tsc` + template copy (0).
   - `git diff --check`: exit 0 (CRLF warnings only).
   - Note: historical ADR (`docs/architecture/adr/0007-ai-orchestration-tutor-and-guardrails.md`) and old migration history files were intentionally left intact as immutable historical records.
+
+
+## Complete Removal of Study Planner & Analytics — 2026-12-19
+
+- **Database (`infra/supabase/migrations/20261219000002_remove_planner_and_analytics.sql` — APPLIED LIVE to `vscprtuinxopistikpcs`):**
+  - Dropped FK column `public.study_sessions.task_id` (0 non-null rows).
+  - Dropped `public.plan_sessions`, `public.planner_tasks`, `public.study_plans`, and `public.academic_reviews` (all 0 rows).
+  - Verified live via SQL: none of the 4 tables or `study_sessions.task_id` exist.
+- **Codebase removal across monorepo:**
+  - Deleted `backend/src/modules/planner/`, `backend/src/modules/analytics/`, `backend/src/ai/agents/review-analytics.agent.ts`, `backend/src/__tests__/planner.test.ts`, `backend/src/__tests__/academic-analytics.test.ts`, `web/src/app/app/planner/`, and `web/src/app/app/analytics/`.
+  - Removed `/api/v1/planner` and `/api/v1/analytics` mounts from `backend/src/app.ts`; removed `planner_advisor` & `academic_review` from `model-router.ts` and all 4 `ai.ts` type files; removed `taskId` / `task_id` planner linkage from `focus.service.ts`, `focus.schema.ts`, and all 4 `phase7.ts` files.
+  - Removed `planner` & `analytics` namespaces from all 3 `api-client` files; removed Analytics/Review types from all 4 `phase7.ts` files and Adaptive Planner types + `todaysPlan` from all 4 `student-model.ts` files.
+  - Removed `Academic Intelligence` sidebar group (`Study Planner`, `Analytics`), `TopBar` titles, `CommandPalette` items, `'planner'`/`'analytics'` icons from `web/` and `landing/` `Icon.tsx` (`'calendar'` preserved), and Planner/Analytics entries in `upgrade/page.tsx` and both `features/page.tsx` files.
+  - Preserved cookie-consent `analytics` preference category (separate from the removed Academic Analytics module).
+- **Verification:**
+  - Codebase audit: 0 remaining hits for removed Planner/Analytics symbols across `web/src`, `backend/src`, `landing/src`, `packages/` (excluding cookie consent).
+  - `typecheck:landing` (0), `typecheck:web` (0), `typecheck:backend` (0).
+  - Backend AI tests: 17/17 passed (`ai-agents`, `ai-orchestrator`, `ai-guardrails`).
+  - Production builds: `landing` 16/16 (0), `web` 37/37 (0), `backend` (0).
+  - `git diff --check`: exit 0 (CRLF warnings only).

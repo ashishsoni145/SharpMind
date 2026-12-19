@@ -8,7 +8,7 @@ export default function UpgradePage() {
   return (
       <WorkspacePlaceholder
         title="SharpMind Pro Academic Plan"
-        subtitle="Supercharge your preparation with full-length NTA-style mocks, adaptive analytics, and multi-model reasoning."
+        subtitle="Supercharge your preparation with full-length NTA-style mocks and multi-model reasoning."
         icon="⭐"
         statusBadge="Tier Evaluation Mode"
         phaseBadge="Account Tier & Quotas"

@@ -282,59 +282,6 @@ export interface BacklogSummary {
 }
 
 // ---------------------------------------------------------------------------
-// Adaptive Planner
-// ---------------------------------------------------------------------------
-
-export type PlanSessionStatus = 'scheduled' | 'in_progress' | 'completed' | 'skipped' | 'rescheduled';
-export type PlanSessionType = 'study' | 'practice' | 'revision' | 'test' | 'review' | 'mixed';
-
-export interface PlanTask {
-  id: string;
-  title: string;
-  taskType: string;
-  curriculumNodeId?: string;
-  conceptId?: string;
-  subjectId?: string;
-  estimatedMinutes: number;
-  priority: string;
-  status: string;
-  explanation?: string;
-}
-
-export interface PlanSession {
-  id: string;
-  studentId: string;
-  planId: string | null;
-  sessionDate: string;
-  startTime: string | null;
-  endTime: string | null;
-  durationMinutes: number;
-  tasks: PlanTask[];
-  status: PlanSessionStatus;
-  explanation: string | null;
-  sessionType: PlanSessionType;
-  completedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface DailyPlan {
-  date: string;
-  sessions: PlanSession[];
-  totalMinutes: number;
-  taskCount: number;
-  explanation: string;
-}
-
-export interface WeeklyPlan {
-  weekStartDate: string;
-  days: DailyPlan[];
-  totalMinutes: number;
-  totalTasks: number;
-  explanation: string;
-}
-
-// ---------------------------------------------------------------------------
 // Revision Engine
 // ---------------------------------------------------------------------------
 
@@ -406,7 +353,6 @@ export interface DashboardIntelligence {
     actionLabel: string;
     classification: BacklogClassification;
   } | null;
-  todaysPlan: DailyPlan | null;
   revisionsDue: RevisionDueSummary | null;
   backlogRisk: {
     atRisk: number;
