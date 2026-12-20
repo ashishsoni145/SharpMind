@@ -312,3 +312,19 @@ The Windows Actions workflow `.github/workflows/windows-desktop.yml` now builds 
   - `npm --prefix web run build`: exit 0 (`Compiled successfully in 7.9s`, `37/37` static routes exported; `/app` = `14.8 kB`, First Load JS `185 kB`).
   - `git diff --check`: exit 0 (CRLF normalization warning on `web/src/app/app/page.tsx` only).
 - **Unverified / Known Limitations:** Not yet committed/pushed to Vercel or visually inspected in a live browser; `next lint` remains blocked by missing ESLint config; streaks/XP persist per-device in `localStorage` (not yet synced to Supabase); `graphify update .` previously refused to shrink `graph.json` due to missing `tree_sitter_sql`.
+
+
+## Home Page v2 — Production Learning Engine Upgrade — 2026-12-19
+
+- **Pedagogy & design grounded in Brilliant.org / PhET / Mathigon active learning** (`Predict → Explore → Hands-on Lab Target → Practice → Challenge`, misconception diagnostics, progressive hints, mastery stars, spaced mistake review).
+- **Refactored modular architecture (`web/src/components/home/`):**
+  - Replaced legacy `home-courses.ts` with `curriculum-types.ts`, `evaluate-answer.ts`, and `courses/` (`calculus.ts`, `motion.ts`, `reactions.ts`, `waves.ts`, `forces.ts`, `index.ts`).
+  - **Exact curriculum scale:** **5 tracks · 23 lessons · 59 interactive steps · 21 live lab embeds** across 4 answer modes: **16** multiple choice (per-choice misconception feedback), **23** numeric input (unit + tolerance + common-mistake diagnostics), **17** hands-on `lab_target` verification challenges, **3** `order_steps` sequencing challenges.
+  - **8 live animated SVG labs (`InteractiveLab.tsx`):** `CalculusSlopeLab` (secant→tangent `Δx`, rise/run triangle, `f'(x)` overlay, parabola/cubic modes), `RiemannSumLab` (Left/Mid/Right, exact integral overlay, live error meter), `ProjectileMotionLab` (animated Launch with `requestAnimationFrame`, live `vₓ`/`vᵧ` arrows, hit-the-target ring), `BalanceEquationLab` (bonded atom spheres for `H₂O`, `CH₄`, `NH₃` + tilting conservation beam), `WaveExplorerLab` (animated oscillating wave + ghost target matching), `UnitCircleLab` (3B1B-style unrolling sine wave sync), `ForceVectorLab` (2D FBD + acceleration readout + equilibrium ring), and new `EnergySkateLab` (oscillating track + live KE/PE/Total bars). All animations honor `prefers-reduced-motion`.
+  - **Upgraded `LessonPlayer.tsx`, `use-learning-progress.ts`, `HomeExperience.tsx`, `Home.module.css`:** Progressive tiered hints, step status dots, collapsible worked steps & formula chips, 1–3 mastery stars & first-try accuracy summary, Key Takeaways Concept Card, per-track Concept Sheet drawer, Smart Practice bar (`Review missed questions` + `Quick hands-on lab`), `v2` `localStorage` persistence with legacy `v1` fallback and cookie-consent / user-switch isolation, keyboard shortcuts (`Escape`, `1–4`, `Enter`).
+- **Verification:**
+  - `npm run typecheck:web`: exit 0 (`tsc --noEmit`).
+  - `npm --prefix web run build`: exit 0 (`Compiled successfully in 21.3s`, `37/37` static routes exported; `/app` = `37.2 kB`, First Load JS `208 kB`).
+  - `git diff --check`: exit 0 (CRLF normalization warnings only).
+  - Zero remaining references to removed `home-courses.ts`. Zero new npm dependencies; zero backend/DB changes.
+- **Unverified / Next Checkpoint:** Visual browser verification (desktop/mobile, dark/light themes, lab animations, mistake review flow) and Vercel deployment not yet performed. `localStorage` remains per-device until user requests a Supabase sync migration for cross-device streaks, stars, and missed-step queues. `next lint` remains blocked by missing ESLint config.

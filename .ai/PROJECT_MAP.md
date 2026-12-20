@@ -38,7 +38,7 @@ Product areas and implementation status across platforms and workspaces:
 | AI Orchestration & Model Router | `backend/src/ai/router`, `backend/src/ai/providers` | Implemented (Phase 06–07; AI Tutor removed 2026-12-19) |
 | Selective Context Retrieval & Provenance | `backend/src/ai/retrieval/context-assembler.ts` | Implemented (Phase 06) |
 | AI Tutor / Doubt | — | **Removed** (2026-12-19, codebase + live DB) |
-| Home Page (`/app`) | `web/src/app/app/page.tsx`, `web/src/components/home/` | Implemented (2026-12-19: Brilliant-style interactive Home with streaks, daily XP ring, 5 STEM tracks / 18 lessons, 7 live SVG labs, animated lesson player; localStorage progress gated on functional cookie consent) |
+| Home Page (`/app`) | `web/src/app/app/page.tsx`, `web/src/components/home/` | Implemented v2 (2026-12-19: Brilliant-style active learning engine — 5 tracks, 23 lessons, 59 steps, 8 animated SVG labs, 4 answer modes, misconception diagnostics, tiered hints, mastery stars, concept sheet, mistake review queue; localStorage gated on functional cookie consent) |
 | Specialized Domain AI Agents | `backend/src/ai/agents/` | Implemented (Phase 06–07) |
 | AI Guardrails & Evaluation Suite | `backend/src/ai/guardrails/`, `backend/src/ai/evaluation/` | Implemented (Phase 06) |
 | Classroom Collaboration & Mentorship | `backend/src/modules/classroom` | Planned (Phase 08) |

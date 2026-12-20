@@ -2,10 +2,26 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { readCookieConsent } from '@/lib/cookie-consent';
-import { formatDateKey } from './home-courses';
+import { formatDateKey } from './courses';
+
+export interface LessonMastery {
+  bestAccuracy: number;
+  stars: 1 | 2 | 3;
+  attempts: number;
+  lastPlayedAt: string;
+}
+
+export interface MissedStepRecord {
+  courseId: string;
+  lessonId: string;
+  stepId: string;
+  missedAt: string;
+}
 
 export interface LearningProgressState {
   completedLessonIds: string[];
+  lessonMastery: Record<string, LessonMastery>;
+  missedSteps: MissedStepRecord[];
   totalXp: number;
   dailyXpByDate: Record<string, number>;
   activeDates: string[];
@@ -16,6 +32,8 @@ export interface LearningProgressState {
 
 const DEFAULT_PROGRESS: LearningProgressState = {
   completedLessonIds: [],
+  lessonMastery: {},
+  missedSteps: [],
   totalXp: 0,
   dailyXpByDate: {},
   activeDates: [],
@@ -62,8 +80,15 @@ function computeStreaks(activeDates: string[]): { current: number; best: number 
   return { current, best: Math.max(best, current) };
 }
 
+function accuracyToStars(accuracyPct: number): 1 | 2 | 3 {
+  if (accuracyPct >= 85) return 3;
+  if (accuracyPct >= 60) return 2;
+  return 1;
+}
+
 export function useLearningProgress(userId?: string | null) {
-  const storageKey = `sharpmind_home_progress_v1_${userId || 'guest'}`;
+  const storageKey = `sharpmind_home_progress_v2_${userId || 'guest'}`;
+  const legacyKey = `sharpmind_home_progress_v1_${userId || 'guest'}`;
   const [progress, setProgress] = useState<LearningProgressState>(DEFAULT_PROGRESS);
   const [hydrated, setHydrated] = useState(false);
 
@@ -75,29 +100,43 @@ export function useLearningProgress(userId?: string | null) {
         setHydrated(true);
         return;
       }
-      const raw = localStorage.getItem(storageKey);
+      const raw = localStorage.getItem(storageKey) || localStorage.getItem(legacyKey);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<LearningProgressState>;
         const activeDates = Array.isArray(parsed.activeDates) ? parsed.activeDates : [];
         const streaks = computeStreaks(activeDates);
         setProgress({
-          completedLessonIds: Array.isArray(parsed.completedLessonIds) ? parsed.completedLessonIds : [],
+          completedLessonIds: Array.isArray(parsed.completedLessonIds)
+            ? parsed.completedLessonIds
+            : [],
+          lessonMastery:
+            parsed.lessonMastery && typeof parsed.lessonMastery === 'object'
+              ? parsed.lessonMastery
+              : {},
+          missedSteps: Array.isArray(parsed.missedSteps) ? parsed.missedSteps : [],
           totalXp: typeof parsed.totalXp === 'number' ? parsed.totalXp : 0,
-          dailyXpByDate: parsed.dailyXpByDate && typeof parsed.dailyXpByDate === 'object' ? parsed.dailyXpByDate : {},
+          dailyXpByDate:
+            parsed.dailyXpByDate && typeof parsed.dailyXpByDate === 'object'
+              ? parsed.dailyXpByDate
+              : {},
           activeDates,
           currentStreak: streaks.current,
-          bestStreak: Math.max(typeof parsed.bestStreak === 'number' ? parsed.bestStreak : 0, streaks.best),
-          lastCourseId: typeof parsed.lastCourseId === 'string' ? parsed.lastCourseId : 'calculus',
+          bestStreak: Math.max(
+            typeof parsed.bestStreak === 'number' ? parsed.bestStreak : 0,
+            streaks.best
+          ),
+          lastCourseId:
+            typeof parsed.lastCourseId === 'string' ? parsed.lastCourseId : 'calculus',
         });
       } else {
         setProgress(DEFAULT_PROGRESS);
       }
     } catch {
-      // Ignore storage failures
+      setProgress(DEFAULT_PROGRESS);
     } finally {
       setHydrated(true);
     }
-  }, [storageKey]);
+  }, [storageKey, legacyKey]);
 
   const persist = useCallback(
     (next: LearningProgressState) => {
@@ -125,23 +164,88 @@ export function useLearningProgress(userId?: string | null) {
     [persist]
   );
 
-  const completeLesson = useCallback(
-    (courseId: string, lessonId: string, xpEarned: number) => {
+  const recordStepMiss = useCallback(
+    (courseId: string, lessonId: string, stepId: string) => {
+      setProgress((prev) => {
+        const exists = prev.missedSteps.some((m) => m.stepId === stepId);
+        if (exists) return prev;
+        const next: LearningProgressState = {
+          ...prev,
+          missedSteps: [
+            ...prev.missedSteps.slice(-39),
+            { courseId, lessonId, stepId, missedAt: new Date().toISOString() },
+          ],
+        };
+        persist(next);
+        return next;
+      });
+    },
+    [persist]
+  );
+
+  const resolveMissedStep = useCallback(
+    (stepId: string, xpReward = 10) => {
       const todayKey = formatDateKey(new Date());
       setProgress((prev) => {
-        const alreadyDone = prev.completedLessonIds.includes(lessonId);
-        const awarded = alreadyDone ? Math.round(xpEarned * 0.25) : xpEarned;
+        const filtered = prev.missedSteps.filter((m) => m.stepId !== stepId);
         const activeDates = prev.activeDates.includes(todayKey)
           ? prev.activeDates
           : [...prev.activeDates, todayKey];
         const streaks = computeStreaks(activeDates);
         const next: LearningProgressState = {
-          completedLessonIds: alreadyDone ? prev.completedLessonIds : [...prev.completedLessonIds, lessonId],
+          ...prev,
+          missedSteps: filtered,
+          totalXp: prev.totalXp + xpReward,
+          dailyXpByDate: {
+            ...prev.dailyXpByDate,
+            [todayKey]: (prev.dailyXpByDate[todayKey] || 0) + xpReward,
+          },
+          activeDates,
+          currentStreak: streaks.current,
+          bestStreak: Math.max(prev.bestStreak, streaks.best),
+        };
+        persist(next);
+        return next;
+      });
+    },
+    [persist]
+  );
+
+  const completeLesson = useCallback(
+    (courseId: string, lessonId: string, xpEarned: number, accuracyPct = 100) => {
+      const todayKey = formatDateKey(new Date());
+      setProgress((prev) => {
+        const alreadyDone = prev.completedLessonIds.includes(lessonId);
+        const accuracyBonus = accuracyPct >= 90 ? Math.round(xpEarned * 0.2) : 0;
+        const baseAward = alreadyDone ? Math.round(xpEarned * 0.35) : xpEarned;
+        const awarded = baseAward + (alreadyDone ? 0 : accuracyBonus);
+        const activeDates = prev.activeDates.includes(todayKey)
+          ? prev.activeDates
+          : [...prev.activeDates, todayKey];
+        const streaks = computeStreaks(activeDates);
+        const prevMastery = prev.lessonMastery[lessonId];
+        const bestAccuracy = Math.max(prevMastery?.bestAccuracy ?? 0, accuracyPct);
+        const stars = accuracyToStars(bestAccuracy);
+
+        const next: LearningProgressState = {
+          completedLessonIds: alreadyDone
+            ? prev.completedLessonIds
+            : [...prev.completedLessonIds, lessonId],
+          lessonMastery: {
+            ...prev.lessonMastery,
+            [lessonId]: {
+              bestAccuracy,
+              stars,
+              attempts: (prevMastery?.attempts ?? 0) + 1,
+              lastPlayedAt: new Date().toISOString(),
+            },
+          },
           totalXp: prev.totalXp + awarded,
           dailyXpByDate: {
             ...prev.dailyXpByDate,
             [todayKey]: (prev.dailyXpByDate[todayKey] || 0) + awarded,
           },
+          missedSteps: prev.missedSteps,
           activeDates,
           currentStreak: streaks.current,
           bestStreak: Math.max(prev.bestStreak, streaks.best),
@@ -162,6 +266,8 @@ export function useLearningProgress(userId?: string | null) {
     todayXp,
     hydrated,
     selectCourse,
+    recordStepMiss,
+    resolveMissedStep,
     completeLesson,
   };
 }

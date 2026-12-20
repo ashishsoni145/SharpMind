@@ -6,24 +6,31 @@ import {
   COURSE_TRACKS,
   DAILY_XP_GOAL,
   DOMAIN_FILTERS,
+  findStepWithContext,
   getLevelInfo,
+  getTrackStats,
   getWeekDays,
   type CourseDomain,
   type CourseLesson,
   type CourseTrack,
-} from './home-courses';
+} from './courses';
 import { useLearningProgress } from './use-learning-progress';
-import { LessonPlayer } from './LessonPlayer';
+import { LessonPlayer, type PlayerSession } from './LessonPlayer';
 import styles from './Home.module.css';
 
 export function HomeExperience() {
   const { user } = useAuth();
-  const { progress, todayXp, selectCourse, completeLesson } = useLearningProgress(user?.id);
+  const {
+    progress,
+    todayXp,
+    selectCourse,
+    recordStepMiss,
+    resolveMissedStep,
+    completeLesson,
+  } = useLearningProgress(user?.id);
   const [domain, setDomain] = useState<CourseDomain>('all');
-  const [activeLessonState, setActiveLessonState] = useState<{
-    course: CourseTrack;
-    lesson: CourseLesson;
-  } | null>(null);
+  const [showConceptSheet, setShowConceptSheet] = useState(false);
+  const [session, setSession] = useState<PlayerSession | null>(null);
 
   const firstName = useMemo(() => {
     const raw = user?.fullName?.trim();
@@ -61,23 +68,68 @@ export function HomeExperience() {
 
   const activeCourseDoneCount = activeCourse.lessons.filter((l) => completedSet.has(l.id)).length;
   const activeCoursePct = Math.round((activeCourseDoneCount / activeCourse.lessons.length) * 100);
+  const activeCourseStats = useMemo(() => getTrackStats(activeCourse), [activeCourse]);
+
+  const activeStarsEarned = activeCourse.lessons.reduce(
+    (sum, l) => sum + (progress.lessonMastery[l.id]?.stars ?? 0),
+    0
+  );
+  const activeStarsMax = activeCourse.lessons.length * 3;
+
+  const missedStepContexts = useMemo(
+    () =>
+      progress.missedSteps
+        .map((m) => findStepWithContext(m.stepId))
+        .filter((x): x is NonNullable<typeof x> => x !== null),
+    [progress.missedSteps]
+  );
 
   const openLesson = (course: CourseTrack, lesson: CourseLesson) => {
     selectCourse(course.id);
-    setActiveLessonState({ course, lesson });
+    const idx = course.lessons.findIndex((l) => l.id === lesson.id);
+    setSession({
+      mode: 'lesson',
+      course,
+      lesson,
+      nextLesson: course.lessons[idx + 1] || null,
+    });
   };
 
-  const nextInPlayer = useMemo(() => {
-    if (!activeLessonState) return null;
-    const idx = activeLessonState.course.lessons.findIndex((l) => l.id === activeLessonState.lesson.id);
-    return activeLessonState.course.lessons[idx + 1] || null;
-  }, [activeLessonState]);
+  const openMistakeReview = () => {
+    if (missedStepContexts.length === 0) return;
+    const reviewLesson: CourseLesson = {
+      id: `review-${Date.now()}`,
+      title: 'Mistake Review Session',
+      level: 'Core',
+      minutes: Math.max(2, missedStepContexts.length * 2),
+      xp: missedStepContexts.length * 12,
+      summary: 'Targeted practice on concepts you missed earlier.',
+      realWorldHook: 'Re-solving tricky ideas from scratch turns errors into permanent intuition.',
+      coreTakeaways: ['Every mistake is diagnostic feedback showing exactly which mental model to sharpen.'],
+      steps: missedStepContexts.slice(0, 6).map((ctx) => ctx.step),
+    };
+    setSession({
+      mode: 'review',
+      course: missedStepContexts[0].course,
+      lesson: reviewLesson,
+      nextLesson: null,
+    });
+  };
+
+  const openQuickChallenge = () => {
+    const labCandidates = COURSE_TRACKS.flatMap((course) =>
+      course.lessons.map((lesson) => ({ course, lesson }))
+    ).filter(({ lesson }) => lesson.steps.some((s) => s.answer.type === 'lab_target'));
+    const pick =
+      labCandidates.find(({ lesson }) => !completedSet.has(lesson.id)) || labCandidates[0];
+    if (pick) openLesson(pick.course, pick.lesson);
+  };
 
   return (
     <div className={styles.page}>
       {/* Top Greeting + Streak / Continue Hero Grid */}
       <section className={styles.heroGrid} aria-label="Learning momentum">
-        {/* Streak & Daily Goal Card */}
+        {/* Streak, Daily XP Goal & Level Card */}
         <div className={styles.streakCard}>
           <div className={styles.streakTop}>
             <div>
@@ -88,14 +140,11 @@ export function HomeExperience() {
                 </span>
                 <div>
                   <span className={styles.streakCount}>{progress.currentStreak}</span>
-                  <span className={styles.streakLabel}>
-                    {progress.currentStreak === 1 ? 'day streak' : 'day streak'}
-                  </span>
+                  <span className={styles.streakLabel}>day streak</span>
                 </div>
               </div>
             </div>
 
-            {/* Animated Daily XP Ring */}
             <div className={styles.goalRingWrap} aria-label={`Daily goal ${todayXp} of ${DAILY_XP_GOAL} XP`}>
               <svg viewBox="0 0 64 64" className={styles.goalRing}>
                 <circle cx="32" cy="32" r={ringRadius} className={styles.ringTrack} />
@@ -115,7 +164,6 @@ export function HomeExperience() {
             </div>
           </div>
 
-          {/* 7-Day Streak Pills */}
           <div className={styles.weekRow} role="list" aria-label="This week activity">
             {weekDays.map((day) => {
               const done = activeDateSet.has(day.key);
@@ -132,13 +180,20 @@ export function HomeExperience() {
             })}
           </div>
 
-          <div className={styles.levelStrip}>
-            <span className={styles.levelPill}>Lv {levelInfo.level} · {levelInfo.title}</span>
-            <span className={styles.xpTotal}>{progress.totalXp} XP total · Best {progress.bestStreak}d</span>
+          <div className={styles.levelBlock}>
+            <div className={styles.levelStrip}>
+              <span className={styles.levelPill}>Lv {levelInfo.level} · {levelInfo.title}</span>
+              <span className={styles.xpTotal}>
+                {progress.totalXp} / {levelInfo.nextThreshold} XP · Best {progress.bestStreak}d
+              </span>
+            </div>
+            <div className={styles.miniBarTrack}>
+              <div className={styles.miniBarFill} style={{ width: `${levelInfo.pct}%` }} />
+            </div>
           </div>
         </div>
 
-        {/* Continue Learning Featured Card */}
+        {/* Continue Learning Hero Card */}
         <div
           className={styles.continueCard}
           style={
@@ -158,7 +213,19 @@ export function HomeExperience() {
             </div>
           </div>
 
-          <p className={styles.continueDesc}>{nextLessonForActiveCourse.summary}</p>
+          <p className={styles.continueDesc}>{nextLessonForActiveCourse.realWorldHook}</p>
+
+          <div className={styles.heroBadges}>
+            <span className={styles.heroBadge}>
+              {nextLessonForActiveCourse.steps.length} interactive steps
+            </span>
+            <span className={styles.heroBadge}>
+              {activeCourseStats.labCount} live labs
+            </span>
+            <span className={styles.heroBadge}>
+              ★ {activeStarsEarned}/{activeStarsMax} stars
+            </span>
+          </div>
 
           <div className={styles.continueMeta}>
             <span>
@@ -170,17 +237,91 @@ export function HomeExperience() {
             <div className={styles.progressFill} style={{ width: `${activeCoursePct}%` }} />
           </div>
 
-          <button
-            type="button"
-            className={styles.tactilePrimary}
-            onClick={() => openLesson(activeCourse, nextLessonForActiveCourse)}
-          >
-            {activeCourseDoneCount > 0 ? 'Continue learning →' : 'Start from scratch →'}
-          </button>
+          <div className={styles.heroActions}>
+            <button
+              type="button"
+              className={styles.tactilePrimary}
+              onClick={() => openLesson(activeCourse, nextLessonForActiveCourse)}
+            >
+              {activeCourseDoneCount > 0 ? 'Continue learning →' : 'Start from scratch →'}
+            </button>
+            <button
+              type="button"
+              className={styles.tactileSecondary}
+              onClick={() => setShowConceptSheet((v) => !v)}
+            >
+              {showConceptSheet ? 'Hide concept sheet' : 'Concept sheet'}
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* Active Course Winding Skill Path (Scratch → Mastery) */}
+      {/* Practice & Smart Review Bar */}
+      <section className={styles.practiceStrip} aria-label="Smart practice">
+        <button
+          type="button"
+          className={`${styles.practiceCard} ${missedStepContexts.length > 0 ? styles.practiceAlert : ''}`}
+          onClick={openMistakeReview}
+          disabled={missedStepContexts.length === 0}
+        >
+          <span className={styles.practiceIcon} aria-hidden="true">↺</span>
+          <div className={styles.practiceText}>
+            <strong>
+              {missedStepContexts.length > 0
+                ? `Review ${missedStepContexts.length} missed question${missedStepContexts.length === 1 ? '' : 's'}`
+                : 'No missed questions queued'}
+            </strong>
+            <span>
+              {missedStepContexts.length > 0
+                ? 'Re-solve concepts where you slipped earlier to earn bonus XP.'
+                : 'When you miss a step, it appears here automatically for practice.'}
+            </span>
+          </div>
+          {missedStepContexts.length > 0 && <span className={styles.practiceArrow}>Practice →</span>}
+        </button>
+
+        <button type="button" className={styles.practiceCard} onClick={openQuickChallenge}>
+          <span className={styles.practiceIcon} aria-hidden="true">◎</span>
+          <div className={styles.practiceText}>
+            <strong>Quick hands-on lab</strong>
+            <span>Jump straight into an interactive simulation challenge.</span>
+          </div>
+          <span className={styles.practiceArrow}>Launch →</span>
+        </button>
+      </section>
+
+      {/* Optional Track Concept / Formula Sheet */}
+      {showConceptSheet && (
+        <section
+          className={styles.conceptSheet}
+          style={{ '--course-accent': activeCourse.accent } as React.CSSProperties}
+          aria-label={`${activeCourse.title} concept sheet`}
+        >
+          <div className={styles.sectionHeader}>
+            <div>
+              <span className={styles.sectionEyebrow}>Key formulas & intuition</span>
+              <h2 className={styles.sectionTitle}>{activeCourse.title} concept sheet</h2>
+            </div>
+            <button type="button" className={styles.hintToggleBtn} onClick={() => setShowConceptSheet(false)}>
+              Close
+            </button>
+          </div>
+          <div className={styles.sheetGrid}>
+            {activeCourse.lessons.map((l) => (
+              <div key={l.id} className={styles.sheetCard}>
+                <strong>{l.title}</strong>
+                <ul>
+                  {l.coreTakeaways.map((t, i) => (
+                    <li key={i}>{t}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Active Course Skill Path with Mastery Stars */}
       <section
         className={styles.pathSection}
         style={
@@ -199,21 +340,23 @@ export function HomeExperience() {
             </h2>
           </div>
           <span className={styles.sectionMeta}>
-            {activeCourseDoneCount} / {activeCourse.lessons.length} mastered
+            {activeCourseDoneCount} / {activeCourse.lessons.length} mastered · {activeCourseStats.stepCount} steps
           </span>
         </div>
 
         <div className={styles.pathTrack}>
           {activeCourse.lessons.map((lesson, idx) => {
+            const mastery = progress.lessonMastery[lesson.id];
             const isDone = completedSet.has(lesson.id);
             const isNext = lesson.id === nextLessonForActiveCourse.id && !isDone;
-            const isLocked = idx > 0 && !completedSet.has(activeCourse.lessons[idx - 1].id) && !isDone;
+            const isSoftLocked =
+              idx > 0 && !completedSet.has(activeCourse.lessons[idx - 1].id) && !isDone;
             return (
               <React.Fragment key={lesson.id}>
                 <button
                   type="button"
                   onClick={() => openLesson(activeCourse, lesson)}
-                  className={`${styles.pathNode} ${isDone ? styles.nodeDone : ''} ${isNext ? styles.nodeNext : ''} ${isLocked ? styles.nodeSoftLocked : ''}`}
+                  className={`${styles.pathNode} ${isDone ? styles.nodeDone : ''} ${isNext ? styles.nodeNext : ''} ${isSoftLocked ? styles.nodeSoftLocked : ''}`}
                 >
                   <span className={styles.nodeCircle} aria-hidden="true">
                     {isDone ? '✓' : idx + 1}
@@ -222,8 +365,18 @@ export function HomeExperience() {
                     <span className={styles.nodeLevel}>{lesson.level}</span>
                     <span className={styles.nodeTitle}>{lesson.title}</span>
                     <span className={styles.nodeMeta}>
-                      {lesson.minutes} min · +{lesson.xp} XP
+                      {lesson.steps.length} steps · {lesson.minutes}m · +{lesson.xp} XP
                     </span>
+                    {isDone && (
+                      <span className={styles.nodeStars} aria-label={`${mastery?.stars ?? 1} out of 3 stars`}>
+                        {[1, 2, 3].map((n) => (
+                          <span key={n} className={n <= (mastery?.stars ?? 1) ? styles.starMiniOn : styles.starMiniOff}>
+                            ★
+                          </span>
+                        ))}
+                        {mastery ? ` ${mastery.bestAccuracy}%` : ''}
+                      </span>
+                    )}
                   </span>
                 </button>
                 {idx < activeCourse.lessons.length - 1 && (
@@ -242,7 +395,7 @@ export function HomeExperience() {
       <section className={styles.coursesSection} aria-labelledby="explore-courses-heading">
         <div className={styles.sectionHeader}>
           <div>
-            <span className={styles.sectionEyebrow}>Interactive guided tracks</span>
+            <span className={styles.sectionEyebrow}>Predict · Explore · Practice · Master</span>
             <h2 id="explore-courses-heading" className={styles.sectionTitle}>
               Learn by doing
             </h2>
@@ -266,9 +419,15 @@ export function HomeExperience() {
 
         <div className={styles.coursesGrid}>
           {filteredCourses.map((course, index) => {
+            const stats = getTrackStats(course);
             const doneCount = course.lessons.filter((l) => completedSet.has(l.id)).length;
             const pct = Math.round((doneCount / course.lessons.length) * 100);
-            const nextLesson = course.lessons.find((l) => !completedSet.has(l.id)) || course.lessons[0];
+            const nextLesson =
+              course.lessons.find((l) => !completedSet.has(l.id)) || course.lessons[0];
+            const starsEarned = course.lessons.reduce(
+              (sum, l) => sum + (progress.lessonMastery[l.id]?.stars ?? 0),
+              0
+            );
             const isSelected = course.id === activeCourse.id;
             return (
               <article
@@ -292,11 +451,14 @@ export function HomeExperience() {
                 <h3 className={styles.courseTitle}>{course.title}</h3>
                 <p className={styles.courseSubtitle}>{course.subtitle}</p>
 
+                <div className={styles.courseStatLine}>
+                  <span>{stats.lessonCount} lessons · {stats.stepCount} steps</span>
+                  <span>{stats.labCount} live labs</span>
+                </div>
+
                 <div className={styles.courseProgressRow}>
-                  <span>{course.levelRange}</span>
-                  <span>
-                    {doneCount}/{course.lessons.length} lessons
-                  </span>
+                  <span>★ {starsEarned}/{stats.lessonCount * 3}</span>
+                  <span>{doneCount}/{stats.lessonCount} done</span>
                 </div>
                 <div className={styles.progressTrack}>
                   <div className={styles.progressFill} style={{ width: `${pct}%` }} />
@@ -313,7 +475,10 @@ export function HomeExperience() {
                   <button
                     type="button"
                     className={styles.coursePathBtn}
-                    onClick={() => selectCourse(course.id)}
+                    onClick={() => {
+                      selectCourse(course.id);
+                      setShowConceptSheet(false);
+                    }}
                   >
                     {isSelected ? 'Viewing path' : 'View path'}
                   </button>
@@ -324,16 +489,22 @@ export function HomeExperience() {
         </div>
       </section>
 
-      {activeLessonState && (
+      {session && (
         <LessonPlayer
-          course={activeLessonState.course}
-          lesson={activeLessonState.lesson}
-          nextLesson={nextInPlayer}
-          onClose={() => setActiveLessonState(null)}
-          onComplete={completeLesson}
-          onStartLesson={(lesson) =>
-            setActiveLessonState({ course: activeLessonState.course, lesson })
-          }
+          session={session}
+          onClose={() => setSession(null)}
+          onCompleteLesson={completeLesson}
+          onRecordMiss={recordStepMiss}
+          onResolveMiss={resolveMissedStep}
+          onStartLesson={(lesson) => {
+            const idx = session.course.lessons.findIndex((l) => l.id === lesson.id);
+            setSession({
+              mode: 'lesson',
+              course: session.course,
+              lesson,
+              nextLesson: session.course.lessons[idx + 1] || null,
+            });
+          }}
         />
       )}
     </div>
