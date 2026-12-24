@@ -10,6 +10,7 @@ import {
 } from './curriculum-types';
 import { evaluateLabTarget, evaluateNumericAnswer } from './evaluate-answer';
 import { InteractiveLab } from './InteractiveLab';
+import { ProgressActionButton, type MorphPhase } from '@/components/ui/interactions';
 import styles from './Home.module.css';
 
 export interface PlayerSession {
@@ -50,6 +51,7 @@ export function LessonPlayer({
   const [showWorked, setShowWorked] = useState(true);
   const [finished, setFinished] = useState(false);
   const [shakeTick, setShakeTick] = useState(0);
+  const [checkPhase, setCheckPhase] = useState<MorphPhase>('idle');
 
   const step: LessonStep = lesson.steps[stepIdx] || lesson.steps[0];
 
@@ -114,6 +116,7 @@ export function LessonPlayer({
   };
 
   const markWrong = (msg: string) => {
+    setCheckPhase('idle');
     setStatus('wrong');
     setFeedbackMsg(msg);
     setShakeTick((t) => t + 1);
@@ -124,6 +127,7 @@ export function LessonPlayer({
   };
 
   const markCorrect = () => {
+    setCheckPhase('success');
     setStatus('correct');
     setFeedbackMsg(null);
     setStepOutcomes((prev) => ({
@@ -133,46 +137,57 @@ export function LessonPlayer({
     if (mode === 'review') {
       onResolveMiss(step.id, 12);
     }
+    window.setTimeout(() => setCheckPhase('idle'), 520);
   };
 
   const handleCheck = () => {
-    if (step.answer.type === 'multiple_choice') {
-      if (!selectedChoiceId) return;
-      if (selectedChoiceId === step.answer.correctChoiceId) {
-        markCorrect();
-      } else {
-        const picked = step.answer.choices.find((c) => c.id === selectedChoiceId);
-        markWrong(
-          picked?.feedback ||
-            'Not quite — re-read the concept note, experiment with the lab, or unlock a hint.'
-        );
+    if (checkPhase !== 'idle') return;
+    setCheckPhase('loading');
+    window.setTimeout(() => {
+      if (step.answer.type === 'multiple_choice') {
+        if (!selectedChoiceId) {
+          setCheckPhase('idle');
+          return;
+        }
+        if (selectedChoiceId === step.answer.correctChoiceId) {
+          markCorrect();
+        } else {
+          const picked = step.answer.choices.find((c) => c.id === selectedChoiceId);
+          markWrong(
+            picked?.feedback ||
+              'Not quite — re-read the concept note, experiment with the lab, or unlock a hint.'
+          );
+        }
+        return;
       }
-      return;
-    }
 
-    if (step.answer.type === 'numeric_input') {
-      const res = evaluateNumericAnswer(step.answer, numericVal);
-      if (res.ok) markCorrect();
-      else markWrong(res.message || 'Not quite — check your calculation.');
-      return;
-    }
-
-    if (step.answer.type === 'lab_target') {
-      const evalRes = evaluateLabTarget(step.answer.checkKey, labState);
-      if (evalRes.met) markCorrect();
-      else markWrong(evalRes.progressText);
-      return;
-    }
-
-    if (step.answer.type === 'order_steps') {
-      if (orderedIds.length !== step.answer.correctOrder.length) return;
-      const isRight = step.answer.correctOrder.every((id, i) => orderedIds[i] === id);
-      if (isRight) {
-        markCorrect();
-      } else {
-        markWrong('Close! Check which step logically needs to happen before the next one.');
+      if (step.answer.type === 'numeric_input') {
+        const res = evaluateNumericAnswer(step.answer, numericVal);
+        if (res.ok) markCorrect();
+        else markWrong(res.message || 'Not quite — check your calculation.');
+        return;
       }
-    }
+
+      if (step.answer.type === 'lab_target') {
+        const evalRes = evaluateLabTarget(step.answer.checkKey, labState);
+        if (evalRes.met) markCorrect();
+        else markWrong(evalRes.progressText);
+        return;
+      }
+
+      if (step.answer.type === 'order_steps') {
+        if (orderedIds.length !== step.answer.correctOrder.length) {
+          setCheckPhase('idle');
+          return;
+        }
+        const isRight = step.answer.correctOrder.every((id, i) => orderedIds[i] === id);
+        if (isRight) {
+          markCorrect();
+        } else {
+          markWrong('Close! Check which step logically needs to happen before the next one.');
+        }
+      }
+    }, 240);
   };
 
   const canCheck =
@@ -226,6 +241,7 @@ export function LessonPlayer({
         {
           '--course-accent': course.accent,
           '--course-accent-soft': course.accentSoft,
+          '--morph-fg': '#090909',
         } as React.CSSProperties
       }
     >
@@ -465,19 +481,20 @@ export function LessonPlayer({
                 )}
               </div>
 
-              {status === 'correct' ? (
+              {status === 'correct' && checkPhase === 'idle' ? (
                 <button type="button" className={styles.tactilePrimary} onClick={handleContinue}>
                   {stepIdx < lesson.steps.length - 1 ? 'Continue →' : mode === 'review' ? 'Finish review →' : 'See summary →'}
                 </button>
               ) : (
-                <button
-                  type="button"
-                  className={styles.tactilePrimary}
+                <ProgressActionButton
+                  phase={checkPhase}
                   disabled={!canCheck}
                   onClick={handleCheck}
+                  loadingLabel="Checking answer"
+                  successLabel="Correct!"
                 >
                   {step.answer.type === 'lab_target' ? 'Verify lab goal' : 'Check answer'}
-                </button>
+                </ProgressActionButton>
               )}
             </footer>
           </div>

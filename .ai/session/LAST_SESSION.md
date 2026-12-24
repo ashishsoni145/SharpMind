@@ -449,3 +449,25 @@ Added `.github/workflows/windows-desktop.yml` (push to `main` and manual dispatc
 - **Upgraded `web/src/components/home/`:** replaced `home-courses.ts` with `curriculum-types.ts`, `evaluate-answer.ts`, and `courses/{calculus,motion,reactions,waves,forces,index}.ts` (**5 tracks · 23 lessons · 59 steps · 21 live lab embeds**; `16` MC with per-choice diagnostics, `23` numeric with common-mistake checks, `17` live `lab_target`, `3` `order_steps`). Upgraded `InteractiveLab.tsx` to **8 animated SVG labs** (added `EnergySkateLab`, `requestAnimationFrame` launch/wave/ramp physics, secant→tangent `Δx`, bonded atom clusters + balance beam, unrolling unit-circle sine wave, live FBD arrows). Upgraded `LessonPlayer.tsx`, `use-learning-progress.ts`, `HomeExperience.tsx`, and `Home.module.css` with progressive hints, worked steps, mastery stars, accuracy %, Key Takeaways card, Concept Sheet drawer, and Mistake Review queue.
 - **Verification:** `npm run typecheck:web` (exit 0), `git diff --check` (exit 0), `npm --prefix web run build` (exit 0, `37/37` static routes, `/app` = `37.2 kB` / `208 kB` First Load JS). Zero new deps, zero backend/DB changes.
 - **Unverified / Next checkpoint:** Visually test `/app` in browser (both themes, mobile, animations, mistake review, numeric/order/lab challenges) and commit/push to Vercel when ready. Optionally sync `lessonMastery`, `missedSteps`, streaks, and XP to Supabase for cross-device persistence.
+
+
+## 2026-12-25 — Full Localhost Setup (Vercel Pause Mode)
+
+- Configured gitignored local env files: `landing/.env.local` (`NEXT_PUBLIC_APP_URL=http://localhost:3000`), `web/.env.local` (added `NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1`, `NEXT_PUBLIC_LANDING_URL=http://localhost:3001`), and `backend/.env` (local `PORT`, `CORS_ORIGIN`, `APP_URL`, `LANDING_URL`; Supabase keys load from root `.env`).
+- Updated 3 hardcoded `https://sharpmind.live` links in `web/` (`Header.tsx`, `Footer.tsx`, `TopBar.tsx`) to `process.env.NEXT_PUBLIC_LANDING_URL || 'https://sharpmind.live'` and added `start-local.ps1` launcher.
+- Started all 3 local dev servers (`backend :4000`, `web :3000`, `landing :3001`). Verified: `typecheck:web` exit 0, `/api/v1/health` 200, `/api/v1/health/db` 200 (`connected`), CORS preflight 204 for `http://localhost:3000`, all checked web & landing routes 200.
+- Next checkpoint: keep Supabase active, verify `http://localhost:3000/**` is in Supabase Auth Redirect URLs, copy optional `RESEND_API_KEY`/AI keys from Vercel to `backend/.env` if needed, and test interactive flows in browser at `http://localhost:3000`.
+
+
+## 2026-12-25 — Study Ecosystem Zone, Dark/Light Wipe Fix & Micro-Interactions
+
+- Fixed full light-mode parity across `tokens.css`, `globals.css`, `WorkspaceShell`, `Sidebar`, `TopBar`, `CommandPalette`, `NotificationsDrawer`, and `Home.module.css`.
+- Added View Transitions API circular dark/light mode wipe expanding from the click origin in `theme-context.tsx` (with CSS fallback and `prefers-reduced-motion`).
+- Created `web/src/components/ui/interactions/` (`ThemeSquashToggle`, `MagneticButton`, `HoldToConfirmButton`, `GlideTabs`, `ProgressActionButton`) preserving existing push-down button animations and applying each interaction only where purposeful:
+  - Toggle squash + wipe: `TopBar` + `ProfilePage`
+  - Magnetic wrapper: Hero primary CTA on `/app`
+  - Hold to confirm: `Sign Out` (`TopBar`) + `Reset local progress` (`HomeExperience` Concept Sheet)
+  - Tap pill glide: Domain filters (`/app`), Riemann Left/Midpoint/Right (`InteractiveLab`), Current Class (`ProfilePage`)
+  - Button → progress → button morph: `Check answer / Verify lab goal` (`LessonPlayer`) + `Save Profile Changes` (`ProfilePage`)
+- Upgraded `/app` into a Study Ecosystem Zone with ambient dual-radial background, live badge, time-of-day greeting, and quick-jump tiles for Classroom Stream, Curriculum Library, and Student Identity.
+- Verified: `typecheck:web` (exit 0), `git diff --check` (exit 0), HTTP 200 on `/`, `/app/`, `/app/profile/`, `/login/`. Run `npm --prefix web run build` after stopping the dev server before deploying to Vercel.

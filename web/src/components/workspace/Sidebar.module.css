@@ -14,6 +14,47 @@
   overflow: hidden;
 }
 
+:global(html[data-theme='light']) .sidebar {
+  background: #ffffff;
+  border-right: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.04);
+}
+
+:global(html[data-theme='light']) .brandHeader,
+:global(html[data-theme='light']) .footerSection {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+:global(html[data-theme='light']) .brandEmblem {
+  background: linear-gradient(135deg, #0b0d12, #273043);
+  border-color: rgba(15, 23, 42, 0.2);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+}
+
+:global(html[data-theme='light']) .navItem:hover {
+  background: rgba(15, 23, 42, 0.045);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+:global(html[data-theme='light']) .navItem.active {
+  color: #0b0d12;
+  background: rgba(15, 23, 42, 0.07);
+  border-color: rgba(15, 23, 42, 0.14);
+  border-left: 2px solid #0b0d12;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+:global(html[data-theme='light']) .navItem.active .navIcon {
+  color: #0b0d12;
+}
+
+:global(html[data-theme='light']) .badge {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0b0d12;
+}
+
 .sidebar.collapsed {
   width: 76px;
 }

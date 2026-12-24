@@ -234,35 +234,85 @@
    Light Mode Theme Overrides
    ========================================================================== */
 [data-theme="light"] {
-  --background: #ffffff;
+  --background: #f6f7f9;
   --surface: #ffffff;
-  --surface-muted: #F4F4F4;
-  --surface-hover: #E4E4E4;
-  --surface-subtle: #ffffff;
-  --text-primary: #090909;
-  --text-secondary: #535353;
-  --text-muted: #727272;
-  --border-subtle: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.2);
+  --surface-muted: #eef0f4;
+  --surface-hover: #e5e8ee;
+  --surface-subtle: #f8f9fb;
+  --text-primary: #0b0d12;
+  --text-secondary: #475061;
+  --text-muted: #697386;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --brand-primary: #0b0d12;
+  --brand-hover: #1f2430;
+  --brand-accent: #0b0d12;
+  --brand-accent-glow: rgba(15, 23, 42, 0.14);
+  --brand-accent-subtle: rgba(15, 23, 42, 0.06);
+  --brand-accent-border: rgba(15, 23, 42, 0.22);
 
-  --color-bg-primary: #ffffff;
-  --color-bg-secondary: #ffffff;
-  --color-bg-tertiary: #F4F4F4;
+  --color-bg-primary: #f6f7f9;
+  --color-bg-secondary: #eef0f4;
+  --color-bg-tertiary: #ffffff;
   --color-bg-elevated: #ffffff;
   --color-bg-surface: #ffffff;
-  --color-bg-glass: rgba(0, 0, 0, 0.04);
-  --color-bg-glass-hover: rgba(0, 0, 0, 0.08);
-  --color-bg-glass-active: rgba(0, 0, 0, 0.12);
+  --color-bg-glass: rgba(15, 23, 42, 0.035);
+  --color-bg-glass-hover: rgba(15, 23, 42, 0.07);
+  --color-bg-glass-active: rgba(15, 23, 42, 0.11);
 
-  --color-border: rgba(0, 0, 0, 0.1);
-  --color-border-hover: rgba(0, 0, 0, 0.2);
-  --color-border-focus: rgba(255, 255, 255, 0.5);
-  --color-border-subtle: rgba(0, 0, 0, 0.05);
+  --color-border: rgba(15, 23, 42, 0.09);
+  --color-border-hover: rgba(15, 23, 42, 0.18);
+  --color-border-focus: rgba(15, 23, 42, 0.45);
+  --color-border-subtle: rgba(15, 23, 42, 0.05);
 
-  --color-text-primary: #090909;
-  --color-text-secondary: #535353;
-  --color-text-muted: #727272;
-  --color-text-tertiary: #A2A2A2;
+  --color-primary: #0b0d12;
+  --color-primary-hover: #1f2430;
+  --color-primary-light: #1f2430;
+  --color-primary-dark: #000000;
+  --color-secondary: #475061;
+  --color-secondary-hover: #1f2430;
+  --color-accent: #0b0d12;
+  --color-accent-hover: #1f2430;
+  --color-accent-light: #334155;
+
+  --color-text-primary: #0b0d12;
+  --color-text-secondary: #475061;
+  --color-text-muted: #697386;
+  --color-text-tertiary: #8c95a6;
   --color-text-inverse: #ffffff;
+  --color-text-link: #0b0d12;
+  --color-text-link-hover: #334155;
+
+  --color-error: #dc2626;
+  --color-error-bg: rgba(220, 38, 38, 0.09);
+  --color-warning: #d97706;
+  --color-warning-bg: rgba(217, 119, 6, 0.09);
+  --color-success: #059669;
+  --color-success-bg: rgba(5, 150, 105, 0.09);
+  --color-info: #0284c7;
+  --color-info-bg: rgba(2, 132, 199, 0.09);
+
+  --clay-shadow-sm:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --clay-shadow-md:
+    0 4px 14px rgba(15, 23, 42, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --clay-shadow-lg:
+    0 10px 28px rgba(15, 23, 42, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --clay-shadow-xl:
+    0 18px 42px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --clay-shadow-pressed:
+    inset 0 2px 4px rgba(15, 23, 42, 0.12);
+  --clay-shadow-hover:
+    0 8px 22px rgba(15, 23, 42, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --clay-shadow-input:
+    inset 0 1px 2px rgba(15, 23, 42, 0.06);
+  --clay-shadow-input-focus:
+    inset 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 0 0 2px rgba(15, 23, 42, 0.14);
 }
 

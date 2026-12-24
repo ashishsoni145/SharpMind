@@ -328,3 +328,45 @@ The Windows Actions workflow `.github/workflows/windows-desktop.yml` now builds 
   - `git diff --check`: exit 0 (CRLF normalization warnings only).
   - Zero remaining references to removed `home-courses.ts`. Zero new npm dependencies; zero backend/DB changes.
 - **Unverified / Next Checkpoint:** Visual browser verification (desktop/mobile, dark/light themes, lab animations, mistake review flow) and Vercel deployment not yet performed. `localStorage` remains per-device until user requests a Supabase sync migration for cross-device streaks, stars, and missed-step queues. `next lint` remains blocked by missing ESLint config.
+
+
+## Localhost Full-Stack Setup (Vercel Pause Mode) — 2026-12-25
+
+- **Goal:** Run the full SharpMind stack (`landing/`, `web/`, `backend/`) locally on the user's PC while Vercel projects are paused, connected directly to live Supabase (`vscprtuinxopistikpcs`).
+- **Local gitignored env files configured (never committed):**
+  - `landing/.env.local`: `NEXT_PUBLIC_APP_URL=http://localhost:3000`.
+  - `web/.env.local`: preserved existing Supabase public keys and appended `NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1` and `NEXT_PUBLIC_LANDING_URL=http://localhost:3001`.
+  - `backend/.env`: `PORT=4000`, `NODE_ENV=development`, `APP_MODE=development`, `CORS_ORIGIN=http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001,sharpmind://app`, `APP_URL=http://localhost:3000`, `LANDING_URL=http://localhost:3001` (Supabase credentials continue loading from root `.env`).
+- **Minimal code updates (backward compatible on Vercel):**
+  - `web/src/components/layout/Header.tsx`, `Footer.tsx`, and `web/src/components/workspace/TopBar.tsx`: changed hardcoded `https://sharpmind.live` links to `process.env.NEXT_PUBLIC_LANDING_URL || 'https://sharpmind.live'`.
+  - Added `start-local.ps1` convenience launcher at repo root.
+- **Verification (live localhost daemons running):**
+  - `npm run typecheck:web`: exit 0.
+  - `GET http://localhost:4000/api/v1/health`: HTTP 200 (`environment: "development"`).
+  - `GET http://localhost:4000/api/v1/health/db`: HTTP 200 (`database: "connected"`).
+  - `OPTIONS http://localhost:4000/api/v1/auth/request-otp` (`Origin: http://localhost:3000`): HTTP 204, `Access-Control-Allow-Origin: http://localhost:3000`.
+  - `web` (`:3000`): `/`, `/login/`, `/signup/`, `/app/`, `/cookies/` all HTTP 200.
+  - `landing` (`:3001`): `/`, `/cookies/` all HTTP 200.
+- **Unverified / Notes for user:**
+  - Keep Supabase active (do not pause `mindsharp`) for auth/database to work locally.
+  - Add `http://localhost:3000/**` to Supabase Auth Redirect URLs for password reset / email callback links.
+  - Copy optional `RESEND_API_KEY` and AI provider keys from Vercel into `backend/.env` before pausing if welcome emails or AI endpoints are needed locally.
+  - Interactive browser login/UI verification was not yet performed in this turn.
+
+
+## Study Ecosystem Zone, Theme Wipe Fix & Purposeful Micro-Interactions — 2026-12-25
+
+- **Root light-mode bugs fixed:**
+  - `web/src/styles/tokens.css`: completed `[data-theme="light"]` parity (`--brand-primary`, `--color-primary`, `--color-accent`, `--color-border-focus`, `--clay-shadow-*`, semantic colors).
+  - `web/src/styles/globals.css`: fixed light-mode `::selection`, scrollbar thumb, `.btn-brilliant-primary`/`.btn-brilliant-secondary`, and added View Transitions API circular wipe (`::view-transition-new(root)` expanding from `--theme-wipe-x`/`--theme-wipe-y`) plus `.theme-wiping` fallback.
+  - Fixed hardcoded dark backgrounds/text in `WorkspaceShell.module.css`, `Sidebar.module.css`, `TopBar.module.css`, `CommandPalette.module.css`, `NotificationsDrawer.module.css`, and `Home.module.css`.
+- **Upgraded `web/src/lib/theme/theme-context.tsx`:** `setTheme(theme, origin?)` and `toggleTheme(origin?)` now trigger a circular View Transitions API wipe from the click point (with fallback crossfade & `prefers-reduced-motion` bypass).
+- **Added reusable interaction primitives (`web/src/components/ui/interactions/`):**
+  - `ThemeSquashToggle` (spring squash-and-stretch thumb + circular wipe) — placed in `TopBar` and `ProfilePage`.
+  - `MagneticButton` (subtle cursor drift preserving original push-down `:active` lip) — wraps hero primary CTA on `/app`.
+  - `HoldToConfirmButton` (animated fill sweep + percentage) — placed on **Sign Out** (`TopBar`) and **Reset local progress** (`HomeExperience` Concept Sheet).
+  - `GlideTabs` (sliding indicator pill with `ResizeObserver`) — placed on **Domain Filters** (`HomeExperience`), **Riemann Left/Midpoint/Right** (`InteractiveLab`), and **Current Class** (`ProfilePage`).
+  - `ProgressActionButton` (button → spinner → checkmark → button morph preserving push-down lip) — placed on **Save Profile Changes** (`ProfilePage`) and **Check answer / Verify lab goal** (`LessonPlayer`).
+- **Study Ecosystem Zone (`web/src/components/home/`):** added ambient dual-radial backdrop on workspace shell, ecosystem header badge with live dot, time-of-day greeting, 3-tile ecosystem jump strip (`Classroom Stream`, `Curriculum Library`, `Student Identity`), and `resetProgress()` in `use-learning-progress.ts`.
+- **Verification:** `npm run typecheck:web` (exit 0), `git diff --check` (exit 0), live dev server compiled cleanly and returned HTTP 200 on `/`, `/app/`, `/app/profile/`, `/login/`. Production `next build` was intentionally NOT run while `next dev` (`localhost:3000`) holds `web/.next`.
+- **Unverified / Next Checkpoint:** Visual inspection in browser (dark ↔ light wipe animation, toggle squash, hold-to-confirm, magnetic drift, pill glide, progress morph, mobile widths) and final `next build` once dev server is stopped before re-deploying to Vercel.

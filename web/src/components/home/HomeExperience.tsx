@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/lib/auth/auth-context';
 import {
   COURSE_TRACKS,
@@ -14,9 +15,21 @@ import {
   type CourseLesson,
   type CourseTrack,
 } from './courses';
+import {
+  GlideTabs,
+  HoldToConfirmButton,
+  MagneticButton,
+} from '@/components/ui/interactions';
 import { useLearningProgress } from './use-learning-progress';
 import { LessonPlayer, type PlayerSession } from './LessonPlayer';
 import styles from './Home.module.css';
+
+function getTimeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
 
 export function HomeExperience() {
   const { user } = useAuth();
@@ -27,7 +40,9 @@ export function HomeExperience() {
     recordStepMiss,
     resolveMissedStep,
     completeLesson,
+    resetProgress,
   } = useLearningProgress(user?.id);
+  const greetingText = useMemo(() => getTimeGreeting(), []);
   const [domain, setDomain] = useState<CourseDomain>('all');
   const [showConceptSheet, setShowConceptSheet] = useState(false);
   const [session, setSession] = useState<PlayerSession | null>(null);
@@ -127,13 +142,24 @@ export function HomeExperience() {
 
   return (
     <div className={styles.page}>
+      {/* Ecosystem Identity Banner */}
+      <div className={styles.ecosystemHeader}>
+        <div className={styles.ecosystemPill}>
+          <span className={styles.ecoLiveDot} aria-hidden="true" />
+          <span>SharpMind Study Ecosystem</span>
+        </div>
+        <span className={styles.ecosystemMeta}>
+          {progress.completedLessonIds.length} lessons completed · {COURSE_TRACKS.length} interactive tracks
+        </span>
+      </div>
+
       {/* Top Greeting + Streak / Continue Hero Grid */}
       <section className={styles.heroGrid} aria-label="Learning momentum">
         {/* Streak, Daily XP Goal & Level Card */}
         <div className={styles.streakCard}>
           <div className={styles.streakTop}>
             <div>
-              <p className={styles.greeting}>Welcome back, {firstName}</p>
+              <p className={styles.greeting}>{greetingText}, {firstName}</p>
               <div className={styles.streakHeadline}>
                 <span className={styles.flameOrb} data-active={progress.currentStreak > 0} aria-hidden="true">
                   ▲
@@ -238,13 +264,15 @@ export function HomeExperience() {
           </div>
 
           <div className={styles.heroActions}>
-            <button
-              type="button"
-              className={styles.tactilePrimary}
-              onClick={() => openLesson(activeCourse, nextLessonForActiveCourse)}
-            >
-              {activeCourseDoneCount > 0 ? 'Continue learning →' : 'Start from scratch →'}
-            </button>
+            <MagneticButton strength={0.22}>
+              <button
+                type="button"
+                className={styles.tactilePrimary}
+                onClick={() => openLesson(activeCourse, nextLessonForActiveCourse)}
+              >
+                {activeCourseDoneCount > 0 ? 'Continue learning →' : 'Start from scratch →'}
+              </button>
+            </MagneticButton>
             <button
               type="button"
               className={styles.tactileSecondary}
@@ -254,6 +282,34 @@ export function HomeExperience() {
             </button>
           </div>
         </div>
+      </section>
+
+      {/* Study Ecosystem Jump Zone */}
+      <section className={styles.ecoGrid} aria-label="Study ecosystem modules">
+        <Link href="/app/classroom" className={styles.ecoTile} style={{ '--eco-accent': '#38bdf8' } as React.CSSProperties}>
+          <span className={styles.ecoIcon} aria-hidden="true">◈</span>
+          <div className={styles.ecoBody}>
+            <strong>Classroom Stream</strong>
+            <span>Structured chapters & visual concepts</span>
+          </div>
+          <span className={styles.ecoArrow} aria-hidden="true">→</span>
+        </Link>
+        <Link href="/app/library" className={styles.ecoTile} style={{ '--eco-accent': '#a78bfa' } as React.CSSProperties}>
+          <span className={styles.ecoIcon} aria-hidden="true">▤</span>
+          <div className={styles.ecoBody}>
+            <strong>Curriculum Library</strong>
+            <span>Notes, PDFs & reference materials</span>
+          </div>
+          <span className={styles.ecoArrow} aria-hidden="true">→</span>
+        </Link>
+        <Link href="/app/profile" className={styles.ecoTile} style={{ '--eco-accent': '#10b981' } as React.CSSProperties}>
+          <span className={styles.ecoIcon} aria-hidden="true">◉</span>
+          <div className={styles.ecoBody}>
+            <strong>Student Identity</strong>
+            <span>Class, board, security & theme</span>
+          </div>
+          <span className={styles.ecoArrow} aria-hidden="true">→</span>
+        </Link>
       </section>
 
       {/* Practice & Smart Review Bar */}
@@ -302,9 +358,22 @@ export function HomeExperience() {
               <span className={styles.sectionEyebrow}>Key formulas & intuition</span>
               <h2 className={styles.sectionTitle}>{activeCourse.title} concept sheet</h2>
             </div>
-            <button type="button" className={styles.hintToggleBtn} onClick={() => setShowConceptSheet(false)}>
-              Close
-            </button>
+            <div className={styles.sheetActions}>
+              <HoldToConfirmButton
+                className={styles.resetHoldBtn}
+                onConfirm={() => {
+                  resetProgress();
+                  setShowConceptSheet(false);
+                }}
+                durationMs={1000}
+                hint="Hold 1s"
+              >
+                Reset local progress
+              </HoldToConfirmButton>
+              <button type="button" className={styles.hintToggleBtn} onClick={() => setShowConceptSheet(false)}>
+                Close
+              </button>
+            </div>
           </div>
           <div className={styles.sheetGrid}>
             {activeCourse.lessons.map((l) => (
@@ -401,20 +470,12 @@ export function HomeExperience() {
             </h2>
           </div>
 
-          <div className={styles.filterPills} role="tablist" aria-label="Filter topics">
-            {DOMAIN_FILTERS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                role="tab"
-                aria-selected={domain === f.id}
-                className={`${styles.filterPill} ${domain === f.id ? styles.filterActive : ''}`}
-                onClick={() => setDomain(f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+          <GlideTabs<CourseDomain>
+            ariaLabel="Filter topics"
+            options={DOMAIN_FILTERS}
+            value={domain}
+            onChange={setDomain}
+          />
         </div>
 
         <div className={styles.coursesGrid}>

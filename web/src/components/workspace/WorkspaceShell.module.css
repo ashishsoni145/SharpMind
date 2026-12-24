@@ -1,10 +1,19 @@
 .wrapper {
   display: flex;
   min-height: 100vh;
-  background: #0a0a0a;
+  background: var(--color-bg-primary);
+  background-image:
+    radial-gradient(900px 420px at 78% -6%, rgba(16, 185, 129, 0.08), transparent 60%),
+    radial-gradient(720px 380px at 14% 2%, rgba(56, 189, 248, 0.07), transparent 62%);
   color: var(--color-text-primary);
   font-family: var(--font-body);
   position: relative;
+}
+
+:global(html[data-theme='light']) .wrapper {
+  background-image:
+    radial-gradient(900px 420px at 78% -6%, rgba(16, 185, 129, 0.1), transparent 62%),
+    radial-gradient(720px 380px at 14% 2%, rgba(56, 189, 248, 0.1), transparent 64%);
 }
 
 .mainColumn {
@@ -36,7 +45,7 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  background: #0a0a0a;
+  background: var(--color-bg-primary);
   color: var(--color-text-secondary);
 }
 
@@ -78,7 +87,7 @@
 }
 
 .noticeText {
-  color: #F2F2F2;
+  color: var(--color-text-primary);
   line-height: 1.4;
 }
 

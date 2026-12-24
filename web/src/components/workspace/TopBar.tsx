@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/auth-context';
 import type { StudentProfile } from '@/lib/types/onboarding';
 import { Icon } from '@/components/ui/Icon';
+import { HoldToConfirmButton, ThemeSquashToggle } from '@/components/ui/interactions';
 import styles from './TopBar.module.css';
 
 interface TopBarProps {
@@ -151,6 +152,8 @@ export function TopBar({
       </div>
 
       <div className={styles.rightArea}>
+        <ThemeSquashToggle />
+
         <Link href="/app/profile" className={styles.academicPill} title="View and Edit Profile">
           <span className={styles.pulseDot} aria-hidden="true" />
           <span>{academicTag}</span>
@@ -200,7 +203,7 @@ export function TopBar({
                 <span>Profile</span>
               </Link>
               <Link
-                href="https://sharpmind.live"
+                href={process.env.NEXT_PUBLIC_LANDING_URL || 'https://sharpmind.live'}
                 className={styles.dropdownItem}
                 onClick={() => setIsUserMenuOpen(false)}
                 role="menuitem"
@@ -208,15 +211,16 @@ export function TopBar({
                 <Icon name="externalLink" size="sm" />
                 <span>Public Homepage</span>
               </Link>
-              <button
-                type="button"
+              <HoldToConfirmButton
                 className={`${styles.dropdownItem} ${styles.danger}`}
-                onClick={handleSignOut}
+                onConfirm={handleSignOut}
+                durationMs={750}
+                hint="Hold"
                 role="menuitem"
               >
                 <Icon name="logout" size="sm" />
                 <span>Sign Out</span>
-              </button>
+              </HoldToConfirmButton>
             </div>
           )}
         </div>

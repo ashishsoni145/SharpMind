@@ -13,6 +13,64 @@
   z-index: 40;
 }
 
+:global(html[data-theme='light']) .topBar {
+  background: rgba(255, 255, 255, 0.86);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+}
+
+:global(html[data-theme='light']) .animatedMenuBtn,
+:global(html[data-theme='light']) .iconBtn,
+:global(html[data-theme='light']) .searchBtn,
+:global(html[data-theme='light']) .userMenuBtn,
+:global(html[data-theme='light']) .academicPill {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0b0d12;
+  box-shadow: none;
+}
+
+:global(html[data-theme='light']) .animatedMenuBtn:hover,
+:global(html[data-theme='light']) .iconBtn:hover,
+:global(html[data-theme='light']) .searchBtn:hover,
+:global(html[data-theme='light']) .userMenuBtn:hover,
+:global(html[data-theme='light']) .academicPill:hover {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.22);
+}
+
+:global(html[data-theme='light']) .searchKbd,
+:global(html[data-theme='light']) .dropdownRole {
+  background: rgba(15, 23, 42, 0.07);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #475061;
+}
+
+:global(html[data-theme='light']) .pulseDot,
+:global(html[data-theme='light']) .unreadDot {
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+}
+
+:global(html[data-theme='light']) .avatar {
+  background: linear-gradient(135deg, #0b0d12, #334155);
+  color: #ffffff;
+}
+
+:global(html[data-theme='light']) .menuDropdown {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+}
+
+:global(html[data-theme='light']) .dropdownHeader {
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+
+:global(html[data-theme='light']) .dropdownItem:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+
 .leftArea {
   display: flex;
   align-items: center;

@@ -6,6 +6,12 @@ import { useTheme } from '@/lib/theme/theme-context';
 import { settingsAdapter } from '@/lib/adapters/settings';
 import type { UserSettings } from '@/lib/types/settings';
 import { Icon } from '@/components/ui/Icon';
+import {
+  GlideTabs,
+  ProgressActionButton,
+  ThemeSquashToggle,
+  type MorphPhase,
+} from '@/components/ui/interactions';
 import { useToast } from '@/components/ui/Toast';
 import { WorkspaceLoadingSkeleton } from '@/components/workspace/WorkspaceLoadingSkeleton';
 import styles from './profile.module.css';
@@ -47,6 +53,7 @@ export default function ProfilePage() {
 
   // Save profile status
   const [isSaving, setIsSaving] = useState(false);
+  const [savePhase, setSavePhase] = useState<MorphPhase>('idle');
 
   const userId = user?.id || '';
   const userFullName = user?.fullName || '';
@@ -92,6 +99,7 @@ export default function ProfilePage() {
     if (!name.trim()) return;
 
     setIsSaving(true);
+    setSavePhase('loading');
     try {
       const sanitizedUsername = username.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
 
@@ -108,8 +116,11 @@ export default function ProfilePage() {
         board: selectedBoard,
       });
 
+      setSavePhase('success');
       showToast('Profile updated successfully.', 'success');
+      window.setTimeout(() => setSavePhase('idle'), 1100);
     } catch (err) {
+      setSavePhase('idle');
       console.error('Failed to save profile changes:', err);
       showToast(err instanceof Error ? err.message : 'Could not save profile changes. Please try again.', 'error');
     } finally {
@@ -272,25 +283,15 @@ export default function ProfilePage() {
               {/* Current Class */}
               <div className={styles.fieldGroup}>
                 <label className={styles.label}>Current Class</label>
-                <div className={styles.classGrid} role="radiogroup" aria-label="Current Class">
-                  {CLASS_OPTIONS.map((opt) => {
-                    const isSelected = grade === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        className={`${styles.classBtn} ${isSelected ? styles.classBtnActive : ''}`}
-                        onClick={() => setGrade(opt.value)}
-                        disabled={isSaving}
-                      >
-                        <span>{opt.label}</span>
-                        <span className={styles.classSubtext}>{opt.subtext}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <GlideTabs
+                  ariaLabel="Current Class"
+                  value={grade}
+                  onChange={setGrade}
+                  options={CLASS_OPTIONS.map((opt) => ({ id: opt.value, label: opt.label }))}
+                />
+                <span className={styles.helpText}>
+                  {CLASS_OPTIONS.find((opt) => opt.value === grade)?.subtext}
+                </span>
               </div>
 
               {/* Education Board — Shown ONLY if Class 11 or 12, hidden for Dropper */}
@@ -331,11 +332,15 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div className={styles.themeToggleGroup}>
+              <div className={styles.themeToggleGroup} style={{ alignItems: 'center', gap: '14px' }}>
+                <ThemeSquashToggle />
                 <button
                   type="button"
                   className={`${styles.themeBtn} ${resolvedTheme === 'dark' ? styles.themeBtnActive : ''}`}
-                  onClick={() => setTheme('dark')}
+                  onClick={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    setTheme('dark', { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+                  }}
                   aria-pressed={resolvedTheme === 'dark'}
                 >
                   <Icon name="moon" size="sm" />
@@ -345,7 +350,10 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   className={`${styles.themeBtn} ${resolvedTheme === 'light' ? styles.themeBtnActive : ''}`}
-                  onClick={() => setTheme('light')}
+                  onClick={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    setTheme('light', { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+                  }}
                   aria-pressed={resolvedTheme === 'light'}
                 >
                   <Icon name="sun" size="sm" />
@@ -356,10 +364,16 @@ export default function ProfilePage() {
 
             {/* Save Profile Button Row */}
             <div className={styles.actionsRow}>
-              <button type="submit" className={styles.saveBtn} disabled={isSaving}>
+              <ProgressActionButton
+                type="submit"
+                phase={savePhase}
+                disabled={isSaving}
+                loadingLabel="Saving profile changes"
+                successLabel="Profile saved"
+              >
                 <Icon name="check" size="xs" />
-                {isSaving ? 'Saving Changes...' : 'Save Profile Changes'}
-              </button>
+                Save Profile Changes
+              </ProgressActionButton>
             </div>
           </form>
         )}

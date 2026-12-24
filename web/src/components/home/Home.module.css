@@ -1913,3 +1913,211 @@
 :global(html[data-theme='light']) .starEarned {
   color: #d97706;
 }
+
+/* ============================================================================
+ * Study Ecosystem Zone & Light-Mode Polish (v3)
+ * ============================================================================ */
+.ecosystemHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+
+.ecosystemPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-primary);
+  background: var(--color-bg-glass);
+  border: 1px solid var(--color-border-hover);
+}
+
+.ecoLiveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.75);
+  animation: pulseGlow 2.2s ease-in-out infinite;
+}
+
+.ecosystemMeta {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.ecoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ecoTile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  text-decoration: none;
+  color: var(--color-text-primary);
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--eco-accent, #10b981) 14%, transparent), transparent 62%),
+    var(--color-bg-tertiary, #151515);
+  border: 1px solid var(--color-border-hover, rgba(255, 255, 255, 0.1));
+  box-shadow: var(--clay-shadow-sm);
+  transition: transform 180ms cubic-bezier(0.34, 1.4, 0.64, 1), border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ecoTile:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--eco-accent, #10b981) 50%, transparent);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--eco-accent, #10b981) 14%, rgba(0, 0, 0, 0.25));
+}
+
+.ecoIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--eco-accent, #10b981);
+  background: color-mix(in srgb, var(--eco-accent, #10b981) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--eco-accent, #10b981) 30%, transparent);
+}
+
+.ecoBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ecoBody strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.ecoBody span {
+  font-size: 0.76rem;
+  color: var(--color-text-secondary);
+}
+
+.ecoArrow {
+  font-size: 1rem;
+  color: var(--eco-accent, var(--color-text-secondary));
+  transition: transform 160ms ease;
+}
+
+.ecoTile:hover .ecoArrow {
+  transform: translateX(3px);
+}
+
+.sheetActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.resetHoldBtn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+/* Complete light-mode polish for Home surfaces */
+:global(html[data-theme='light']) .streakCard,
+:global(html[data-theme='light']) .continueCard,
+:global(html[data-theme='light']) .pathSection,
+:global(html[data-theme='light']) .courseCard,
+:global(html[data-theme='light']) .ecoTile {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #0b0d12;
+}
+
+:global(html[data-theme='light']) .heroBadge,
+:global(html[data-theme='light']) .practiceIcon,
+:global(html[data-theme='light']) .choiceKey,
+:global(html[data-theme='light']) .readoutPill,
+:global(html[data-theme='light']) .chemTerm,
+:global(html[data-theme='light']) .celebrationStat {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0b0d12;
+}
+
+:global(html[data-theme='light']) .tactileSecondary,
+:global(html[data-theme='light']) .coursePathBtn,
+:global(html[data-theme='light']) .hintToggleBtn,
+:global(html[data-theme='light']) .playerClose {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0b0d12;
+  box-shadow: 0 3px 0 0 rgba(15, 23, 42, 0.12);
+}
+
+:global(html[data-theme='light']) .courseStatLine,
+:global(html[data-theme='light']) .levelStrip,
+:global(html[data-theme='light']) .playerFooter,
+:global(html[data-theme='light']) .playerTop {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+:global(html[data-theme='light']) .pathConnector {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.22) 0 6px,
+    transparent 6px 10px
+  );
+}
+
+:global(html[data-theme='light']) .connectorDone {
+  background: var(--course-accent);
+}
+
+:global(html[data-theme='light']) .nodeCircle {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0b0d12;
+}
+
+:global(html[data-theme='light']) .stepDot {
+  background: rgba(15, 23, 42, 0.16);
+}
+
+:global(html[data-theme='light']) .playerBackdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+:global(html[data-theme='light']) .resetHoldBtn {
+  color: #e11d48;
+  background: rgba(225, 29, 72, 0.07);
+  border-color: rgba(225, 29, 72, 0.26);
+}
+
+@media (max-width: 900px) {
+  .ecoGrid {
+    grid-template-columns: 1fr;
+  }
+}

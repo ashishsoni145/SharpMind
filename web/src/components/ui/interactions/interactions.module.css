@@ -1,0 +1,338 @@
+/* ============================================================================
+ * Purposeful Micro-Interactions (Toggle Squash, Hold to Confirm,
+ * Tap Pill Glide, Button-to-Progress Morph)
+ * Preserves existing tactile push-down button animations.
+ * ============================================================================ */
+
+/* ---- 1. Toggle Squash (Dark / Light Theme Switch) ---- */
+.squashToggle {
+  position: relative;
+  width: 58px;
+  height: 32px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background 260ms ease, border-color 260ms ease, box-shadow 200ms ease;
+}
+
+.squashToggle:hover {
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.squashToggle[data-mode='light'] {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+.squashToggle[data-mode='light']:hover {
+  border-color: rgba(15, 23, 42, 0.36);
+}
+
+.squashTrackIcons {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  font-size: 0.72rem;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.squashThumb {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: #0b0d12;
+  font-size: 0.78rem;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transform: translateX(0);
+  transform-origin: center;
+  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), background 240ms ease, color 240ms ease;
+}
+
+.squashToggle[data-mode='light'] .squashThumb {
+  transform: translateX(26px);
+  background: #0b0d12;
+  color: #fbbf24;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
+}
+
+.squashToggle[data-squashing='true'] .squashThumb {
+  animation: toggleSquashStretch 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes toggleSquashStretch {
+  0% {
+    scale: 1 1;
+  }
+  28% {
+    scale: 1.36 0.74;
+  }
+  62% {
+    scale: 0.9 1.12;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+/* Wide labeled variant used on Profile page */
+.squashToggleLabeled {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-hover);
+  background: var(--color-bg-glass);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---- 2. Hold to Confirm ---- */
+.holdBtn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  user-select: none;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.holdFill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: rgba(244, 63, 94, 0.28);
+  pointer-events: none;
+  transition: transform 90ms linear;
+}
+
+.holdBtnDanger .holdFill {
+  background: rgba(244, 63, 94, 0.32);
+}
+
+.holdLabel {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.holdHint {
+  position: relative;
+  z-index: 1;
+  font-size: 0.68rem;
+  opacity: 0.7;
+  margin-left: auto;
+  font-weight: 600;
+}
+
+/* ---- 3. Tap Pill Glide ---- */
+.glideGroup {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--color-bg-glass);
+  border: 1px solid var(--color-border-hover);
+  gap: 2px;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.glideGroup::-webkit-scrollbar {
+  display: none;
+}
+
+.glideIndicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 999px;
+  background: var(--glide-accent, var(--color-text-primary));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  pointer-events: none;
+  transition: transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1), width 300ms cubic-bezier(0.34, 1.4, 0.64, 1), opacity 160ms ease;
+}
+
+.glideTab {
+  position: relative;
+  z-index: 1;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 0.81rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.glideTab:hover {
+  color: var(--color-text-primary);
+}
+
+.glideTabActive {
+  color: var(--glide-active-fg, var(--color-text-inverse));
+}
+
+.glideTabActive:hover {
+  color: var(--glide-active-fg, var(--color-text-inverse));
+}
+
+/* Compact variant for inline lab controls */
+.glideCompact {
+  padding: 3px;
+}
+
+.glideCompact .glideIndicator {
+  top: 3px;
+  bottom: 3px;
+}
+
+.glideCompact .glideTab {
+  padding: 4px 10px;
+  font-size: 0.74rem;
+}
+
+/* ---- 4. Magnetic Wrapper ---- */
+.magneticWrap {
+  display: inline-flex;
+  will-change: transform;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.magneticWrapActive {
+  transition: transform 90ms linear;
+}
+
+/* ---- 5. Button -> Progress -> Button Morph ---- */
+.morphBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 148px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--morph-fg, var(--color-text-inverse, #090909));
+  background: var(--course-accent, var(--color-text-primary, #ffffff));
+  border: 2px solid color-mix(in srgb, var(--course-accent, var(--color-text-primary, #ffffff)) 85%, var(--color-text-inverse, #fff));
+  box-shadow: 0 4px 0 0 color-mix(in srgb, var(--course-accent, #64748b) 55%, #000);
+  transform: translateY(0);
+  overflow: hidden;
+  transition:
+    min-width 280ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    width 280ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    padding 280ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    border-radius 280ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    background 220ms ease,
+    border-color 220ms ease,
+    box-shadow 90ms ease,
+    transform 80ms ease,
+    opacity 160ms ease;
+}
+
+.morphBtn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 0 color-mix(in srgb, var(--course-accent, #64748b) 55%, #000);
+}
+
+.morphBtn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.morphBtn[data-phase='loading'],
+.morphBtn[data-phase='success'] {
+  min-width: 48px;
+  width: 48px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.morphBtn[data-phase='success'] {
+  background: #10b981;
+  border-color: #34d399;
+  color: #090909;
+  box-shadow: 0 4px 0 0 #047857;
+}
+
+.morphSpinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-top-color: currentColor;
+  animation: morphSpin 650ms linear infinite;
+}
+
+.morphCheck {
+  font-size: 1.15rem;
+  font-weight: 900;
+  animation: morphPop 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes morphSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes morphPop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squashThumb,
+  .glideIndicator,
+  .magneticWrap,
+  .morphBtn,
+  .morphSpinner,
+  .morphCheck {
+    transition: none !important;
+    animation: none !important;
+  }
+}

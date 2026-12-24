@@ -258,6 +258,16 @@ export function useLearningProgress(userId?: string | null) {
     [persist]
   );
 
+  const resetProgress = useCallback(() => {
+    setProgress(DEFAULT_PROGRESS);
+    try {
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem(legacyKey);
+    } catch {
+      // Ignore storage failures
+    }
+  }, [storageKey, legacyKey]);
+
   const todayKey = formatDateKey(new Date());
   const todayXp = progress.dailyXpByDate[todayKey] || 0;
 
@@ -269,5 +279,6 @@ export function useLearningProgress(userId?: string | null) {
     recordStepMiss,
     resolveMissedStep,
     completeLesson,
+    resetProgress,
   };
 }

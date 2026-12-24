@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { LabConfig, LabLiveState } from './curriculum-types';
+import { GlideTabs } from '@/components/ui/interactions';
 import styles from './Home.module.css';
 
 interface InteractiveLabProps {
@@ -366,16 +367,19 @@ function RiemannSumLab({
         </label>
 
         <div className={styles.readoutRow}>
-          {(['left', 'mid', 'right'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={`${styles.labMiniBtn} ${method === m ? styles.labMiniBtnActive : ''}`}
-              onClick={() => setMethod(m)}
-            >
-              {m === 'left' ? 'Left' : m === 'mid' ? 'Midpoint' : 'Right'}
-            </button>
-          ))}
+          <GlideTabs<'left' | 'mid' | 'right'>
+            ariaLabel="Riemann sampling method"
+            compact
+            accentColor={accent}
+            activeForeground="#090909"
+            value={method}
+            onChange={setMethod}
+            options={[
+              { id: 'left', label: 'Left' },
+              { id: 'mid', label: 'Midpoint' },
+              { id: 'right', label: 'Right' },
+            ]}
+          />
           <button
             type="button"
             className={`${styles.labMiniBtn} ${showExact ? styles.labMiniBtnActive : ''}`}
