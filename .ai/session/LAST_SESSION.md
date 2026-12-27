@@ -471,3 +471,51 @@ Added `.github/workflows/windows-desktop.yml` (push to `main` and manual dispatc
   - Button → progress → button morph: `Check answer / Verify lab goal` (`LessonPlayer`) + `Save Profile Changes` (`ProfilePage`)
 - Upgraded `/app` into a Study Ecosystem Zone with ambient dual-radial background, live badge, time-of-day greeting, and quick-jump tiles for Classroom Stream, Curriculum Library, and Student Identity.
 - Verified: `typecheck:web` (exit 0), `git diff --check` (exit 0), HTTP 200 on `/`, `/app/`, `/app/profile/`, `/login/`. Run `npm --prefix web run build` after stopping the dev server before deploying to Vercel.
+
+
+## 2026-12-25 — Classroom Overhaul & Verified Flagship Bank
+
+- Audited live Supabase (`subjects`: 6, `curriculum_nodes`: 106 chapters, `questions`: 52 rows with ~40 `Unique Test PYQ:` test artifacts filtered out cleanly in UI; 16 topics carry real `simulationId`s).
+- Upgraded `classroom/page.tsx` for strict profile-class scoping (no `All / 11 / 12` toggles), cleaned `ChapterListView.tsx` & `TopicListView.tsx`, upgraded `MathFormula.tsx`/`.module.css` (word-equation rendering + light theme), and overhauled `TopicDetailView.tsx` (strictly conditional `Visual Artifact` tab with `SIMULATION_GUIDES`, Boards `PYQ 2019–2026 | NCERT | Practice` vs JEE `PYQ | Practice`, step-by-step solution toggles).
+- Created `web/src/lib/curriculum/curated-topic-bank.ts` with verified flagship `Electric Charges and Fields` PYQs, NCERT exercises, and Easy → Advanced practice questions grounded in web search results (zero fabricated data).
+- Verified: `typecheck:web` (exit 0), `git diff --check` (exit 0), HTTP 200 across all checked Classroom routes.
+- Next checkpoint: visually test Classroom in both Dark & Light modes, confirm if `Unique Test PYQ:` DB rows should be deleted, and expand verified PYQ/NCERT ingestion chapter-by-chapter via bulk script or verified JSON feeds.
+
+
+## 2026-12-25 — Sitewide Formatted Math Equations (`RichMathText`)
+
+- Added `<RichMathText />` in `web/src/components/ui/MathFormula.tsx` (plus `.inlineMath`/`.inlineSym` CSS and improved `^`/`_` parsing for `10^-6`, `x^(1/2)`, `q_enc`, `[M^0 L^0 T^0]`, LaTeX macros, `$...$`/`\(...\)`, and `=>`/`<=`/`>=`/`!=`).
+- Wired across `FormulaCard`, `TopicDetailView` (notes, takeaways, tips, misconceptions, simulation guides, questions, options, hints, solutions, answers), `ChapterListView`, `TopicListView`, `LessonPlayer`, and `HomeExperience`.
+- Verified: `typecheck:web` (exit 0), `git diff --check` (exit 0), HTTP 200 across Home & Classroom routes.
+
+
+## 2026-12-27 — Desktop Focus Suite (Regain Clone) & Standalone Expo Mobile App
+
+- **Desktop Focus (`apps/desktop/` + `web/src/components/focus/`):** Gated strictly to Electron (`window.sharpMindDesktop`) so `Focus` stays hidden on plain web browsers. Added Electron IPC (`setStrictMode` Always-on-Top + `powerSaveBlocker` + close guard, `setFullscreenFocus`, `notify`, `getStatus`). Built full 4-tab Regain clone: Timer (Pomodoro/Countdown/Stopwatch, subject tags, Web Audio synthesized soundscapes, Strict Mode, Focus Guard), Block & Limits (Reels/Shorts toggles, daily caps, YouTube Study Mode allowlist, Smart Schedules), Focus Rooms, and Insights.
+- **Standalone Expo Mobile App (`apps/mobile/`):** Built complete Expo SDK 53 + Expo Router app outside root workspaces sharing the same Supabase Auth & backend API (`login`, `signup`, 5 tabs: `Home`, `Classroom`, `Focus`, `Library`, `Profile`), plus `focus-blocker.ts` documenting native Android `AccessibilityService` / iOS `FamilyControls` integration for OS-level Reels/Shorts blocking. Added `query-string` to fix `expo-router@5.0.0` web bundling.
+- **Verification:** `desktop typecheck` (0), `desktop test` (5/5), `typecheck:web` (0), `mobile typecheck` (0), `mobile export:web` (0, 788 modules), `git diff --check` (0).
+- **Next checkpoint:** Preview mobile app in browser (`http://localhost:8081`) / Expo Go; note real system-wide Reels/Shorts blocking requires an EAS development build with native Android/iOS modules, and multiplayer Focus Room presence is local preview until wired to Supabase Realtime.
+
+### 2026-12-27 — Expo SDK 53 Alignment & Phone Compatibility Fixes
+
+- Fixed all `expo-doctor` issues (15/18 → **18/18 passed**): added `.expo/` and `apps/mobile/dist/` to root `.gitignore`, installed missing `expo-font@~13.3.2` (registered in `app.json`), aligned `expo-router@~5.1.11`, `react-native@0.79.6`, and `react-native-screens@~4.11.1`, and installed `react-native-url-polyfill@^4.0.0`.
+- Applied phone/Expo Go runtime fixes: native URL polyfill in `src/lib/supabase.ts`, LAN IP rewriting in `src/lib/api.ts`, `useSafeAreaInsets()` tab-bar padding in `(tabs)/_layout.tsx`, `SafeAreaView edges={['top']}` across all 5 tabs, explicit `Switch` colors in `profile.tsx` & `focus.tsx`, and functional `setSessions` updater in `focus.tsx`.
+- Verified: `npx expo-doctor` 18/18 (0), `mobile typecheck` (0), `mobile export:web` (0, 793 modules, 37 assets), Android JS bundle `--no-bytecode` (0, 1072 modules, 43 assets; temp output cleaned), `git diff --check` (0, CRLF warnings only).
+- Honest Windows note: local `expo export --platform android` with Hermes bytecode hits `spawn UNKNOWN` on local `hermesc.exe` after all 1072 modules bundle cleanly; Expo Go and EAS Linux cloud builds are unaffected.
+- Restarted Expo dev server cleanly (`--web --clear --port 8081`).
+
+### 2026-12-27 — Hermes `Invalid regular expression: Invalid flags` Fix
+
+- **Root cause from phone screenshot:** `[runtime not ready]: SyntaxError: 120739:73:Invalid regular expression: Invalid flags, js engine: hermes` came from `query-string@10.0.1`, which uses ES2024 `/v`, `/gv`, `/ivy` regex flags (`/\p{Surrogate}/v`, `/%[\da-f]{2}/ivy`, etc.) and `.toSorted()` — unsupported in Expo SDK 53 Hermes.
+- **Fix:** Pinned `query-string@7.1.3` in `apps/mobile/package.json` (`expo-router` only calls `queryString.stringify(focusedParams, { sort: false })`) and restarted Metro with `--clear`.
+- **Verified:** `npx expo-doctor` **18/18** (0), `mobile typecheck` (0), `mobile export:web` (0, 794 modules, 37 assets), fresh Metro Android bundle (HTTP 200, 132,449 lines, `0` `/v` flags, `0` `toSorted()`, `0` non-`gimsuy` `new RegExp` flags), fresh Metro iOS bundle (HTTP 200, 132,762 lines, `0` `/v` flags, `0` `toSorted()`).
+- **Next:** Reload Expo Go on the phone (force-close or press `R` / rescan QR so it drops the old cached bundle).
+
+### 2026-12-27 — Full Cross-Platform Audit, Real Windows Shield, Native Android Reels/Shorts Blocker & Mobile Parity
+
+- Fixed critical audit findings: `apps/mobile` `library.tsx` (`study_materials` → real `public.materials`), `web` `supabase-curriculum-adapter.ts` `getAllMaterials`/`getMaterial` wired to `public.materials`, `backend/src/lib/logger.ts` `pino` secret header redaction, `focus.service.ts` completing paused sessions, `api-client` stale `taskId` removed, `FocusSuite.tsx` StrictMode-safe timer/API sync + real Supabase Realtime Presence rooms (`sharpmind:focus-rooms:presence`).
+- Built real Windows Focus Shield (`apps/desktop/focus-monitor.cjs` + IPC in `main.cjs`/`preload.cjs` + 3 new unit tests; desktop suite **8/8 passed**).
+- Built real native Android Kotlin Expo module (`apps/mobile/modules/sharpmind-blocker/` — `ReelsBlockerService.kt`, `BlockerOverlayActivity.kt`, `BlockerConfigStore.kt`, `SharpMindBlockerModule.kt`), config plugin (`plugins/withSharpMindBlocker.js`), PNG icons/splash, Play Store `eas.json` (`app-bundle`), GitHub Actions `.github/workflows/android-build.yml`, and full mobile parity across Auth (OTP + reset), Home (10 lessons, real date streaks, XP bar), Classroom (drill-down notes/formulas/PYQs), Library (`public.materials` + official portals), Focus (wall-clock timer, API sync, native permission checklist + Play-Store disclosure modal, UsageStats, blocked log, Realtime rooms, 7-day chart), and Profile (editable + password change).
+- Updated `landing/` & `web/` `download/page.tsx` with honest status badges & env-configurable download URLs.
+- All builds & checks passed: `backend build` (0), focused backend tests (**38/38**), `landing build` (**16/16**), `web build` (**37/37**), `desktop typecheck` (0) & `test` (**8/8**), `mobile typecheck` (0), `expo-doctor` (**18/18**), `mobile export:web` (**803** modules), `mobile export android --no-bytecode` (**1076** modules).
+- Honest blockers: PC lacks JDK/Android SDK/Electron binary, so final APK/AAB & `.exe`/`.msi` compilation must run via GitHub Actions or `eas build`, then tested on physical Android/Windows devices with release signing credentials before Play Store/public launch.

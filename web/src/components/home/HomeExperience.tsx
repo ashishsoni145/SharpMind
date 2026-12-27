@@ -20,6 +20,7 @@ import {
   HoldToConfirmButton,
   MagneticButton,
 } from '@/components/ui/interactions';
+import { RichMathText } from '@/components/ui/MathFormula';
 import { useLearningProgress } from './use-learning-progress';
 import { LessonPlayer, type PlayerSession } from './LessonPlayer';
 import styles from './Home.module.css';
@@ -239,7 +240,9 @@ export function HomeExperience() {
             </div>
           </div>
 
-          <p className={styles.continueDesc}>{nextLessonForActiveCourse.realWorldHook}</p>
+          <p className={styles.continueDesc}>
+            <RichMathText text={nextLessonForActiveCourse.realWorldHook} />
+          </p>
 
           <div className={styles.heroBadges}>
             <span className={styles.heroBadge}>
@@ -381,7 +384,9 @@ export function HomeExperience() {
                 <strong>{l.title}</strong>
                 <ul>
                   {l.coreTakeaways.map((t, i) => (
-                    <li key={i}>{t}</li>
+                    <li key={i}>
+                      <RichMathText text={t} />
+                    </li>
                   ))}
                 </ul>
               </div>

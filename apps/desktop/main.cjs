@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, dialog, ipcMain, protocol, safeStorage, session, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Notification, powerSaveBlocker, protocol, safeStorage, session, shell } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {
@@ -10,6 +10,7 @@ const {
   resolveStaticFile,
   validateExternalUrl,
 } = require('./security.cjs');
+const { FocusMonitor } = require('./focus-monitor.cjs');
 
 const isDevelopment = !app.isPackaged;
 const devUrl = process.env.SHARPMIND_DESKTOP_DEV_URL;
@@ -21,6 +22,29 @@ const authFile = path.join(app.getPath('userData'), 'auth-session.bin');
 let mainWindow;
 let pendingDeepLink;
 let serializedStorageWrite = Promise.resolve();
+let focusStrictMode = false;
+let focusBlockerId = null;
+
+const focusMonitor = new FocusMonitor({
+  onDistraction: (event) => {
+    if (Notification.isSupported()) {
+      new Notification({
+        title: `Focus Shield Blocked ${event.label}`,
+        body: focusStrictMode
+          ? 'Strict Mode pulled SharpMind back to front. Stay locked in!'
+          : `Detected ${event.windowTitle || event.processName}. Return to your study block.`,
+      }).show();
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (focusStrictMode) {
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.setAlwaysOnTop(true, 'screen-saver');
+        mainWindow.focus();
+      }
+      mainWindow.webContents.send('sharp:focus:distraction', event);
+    }
+  },
+});
 
 protocol.registerSchemesAsPrivileged([{
   scheme: 'sharpmind',
@@ -102,6 +126,62 @@ function registerSecureStorageIpc() {
     });
     await serializedStorageWrite;
   }));
+}
+
+function registerFocusIpc() {
+  const guard = (handler) => async (event, ...args) => {
+    if (!requestOriginIsTrusted(event)) throw new Error('Untrusted desktop IPC sender');
+    return handler(...args);
+  };
+
+  ipcMain.handle('sharp:focus:set-strict', guard((enabled) => {
+    if (typeof enabled !== 'boolean') throw new Error('Strict mode flag must be boolean');
+    focusStrictMode = enabled;
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.setAlwaysOnTop(enabled, 'screen-saver');
+      if (enabled) {
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.focus();
+      }
+    }
+    if (enabled && focusBlockerId === null) {
+      focusBlockerId = powerSaveBlocker.start('prevent-display-sleep');
+    } else if (!enabled && focusBlockerId !== null) {
+      if (powerSaveBlocker.isStarted(focusBlockerId)) powerSaveBlocker.stop(focusBlockerId);
+      focusBlockerId = null;
+    }
+    return { strictMode: focusStrictMode };
+  }));
+
+  ipcMain.handle('sharp:focus:set-fullscreen', guard((enabled) => {
+    if (typeof enabled !== 'boolean') throw new Error('Fullscreen flag must be boolean');
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.setFullScreen(enabled);
+    }
+    return { fullscreen: Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isFullScreen()) };
+  }));
+
+  ipcMain.handle('sharp:focus:notify', guard((title, body) => {
+    if (typeof title !== 'string' || typeof body !== 'string') return false;
+    const safeTitle = title.slice(0, 80);
+    const safeBody = body.slice(0, 220);
+    if (Notification.isSupported()) {
+      new Notification({ title: safeTitle, body: safeBody }).show();
+      return true;
+    }
+    return false;
+  }));
+
+  ipcMain.handle('sharp:focus:start-shield', guard((rawConfig) => focusMonitor.start(rawConfig)));
+  ipcMain.handle('sharp:focus:update-shield', guard((rawConfig) => focusMonitor.updateConfig(rawConfig)));
+  ipcMain.handle('sharp:focus:stop-shield', guard(() => focusMonitor.stop()));
+
+  ipcMain.handle('sharp:focus:get-status', guard(() => ({
+    strictMode: focusStrictMode,
+    fullscreen: Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isFullScreen()),
+    platform: process.platform,
+    shield: focusMonitor.getStatus(),
+  })));
 }
 
 async function registerAppProtocol() {
@@ -201,7 +281,26 @@ function createWindow() {
       void openExternal(destination);
     }
   });
-  mainWindow.on('closed', () => { mainWindow = null; });
+  mainWindow.on('close', (event) => {
+    if (focusStrictMode && !isSmokeTest) {
+      event.preventDefault();
+      if (Notification.isSupported()) {
+        new Notification({
+          title: 'Strict Focus Mode Active',
+          body: 'Finish or disable Strict Mode inside Focus before closing SharpMind.',
+        }).show();
+      }
+    }
+  });
+  mainWindow.on('closed', () => {
+    focusMonitor.stop();
+    if (focusBlockerId !== null && powerSaveBlocker.isStarted(focusBlockerId)) {
+      powerSaveBlocker.stop(focusBlockerId);
+      focusBlockerId = null;
+    }
+    focusStrictMode = false;
+    mainWindow = null;
+  });
   void (async () => {
     if (isSmokeTest) {
       await mainWindow.loadURL(isDevelopment && devUrl ? `${new URL(devUrl).origin}/login/` : `${APP_ORIGIN}/login/`);
@@ -256,6 +355,7 @@ if (!hasLock) {
 
   app.whenReady().then(async () => {
     registerSecureStorageIpc();
+    registerFocusIpc();
     await registerAppProtocol();
     session.defaultSession.on('will-download', async (event, item) => {
       item.pause();

@@ -14,7 +14,11 @@ Thumbs.db
 __pycache__/
 *.pyc
 .cache/
+.expo/
 apps/desktop/release/
+apps/mobile/dist/
+apps/mobile/android/
+apps/mobile/ios/
 
 # Share the Graphify memory graph and summary, but keep local caches/interpreter paths out.
 graphify-out/*

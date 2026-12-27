@@ -332,10 +332,84 @@ export class SupabaseCurriculumAdapter implements CurriculumAdapter {
     fileType?: string;
     searchQuery?: string;
   }): Promise<CurriculumMaterial[]> {
-    return this.staticFallback.getAllMaterials(filters);
+    const supabase = getSupabaseClient();
+    const fallback = await this.staticFallback.getAllMaterials(filters);
+    if (!supabase) return fallback;
+
+    try {
+      let query = supabase
+        .from('materials')
+        .select('id, title, source_type, subject_id, grade_id, board_id, curriculum_node_id, file_url, processing_status, summary, created_at')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (filters?.subjectId && filters.subjectId !== 'all') {
+        query = query.eq('subject_id', filters.subjectId);
+      }
+
+      const { data, error } = await query;
+      if (error || !data || data.length === 0) return fallback;
+
+      const dbMaterials: CurriculumMaterial[] = data.map((row: any) => ({
+        id: row.id,
+        curriculumNodeId: row.curriculum_node_id || '',
+        subjectId: row.subject_id || 'general',
+        title: row.title || 'Untitled Material',
+        fileType: row.file_url && /\.(png|jpe?g|webp|gif)$/i.test(row.file_url) ? 'image' : 'pdf',
+        fileUrl: row.file_url || undefined,
+        downloadUrl: row.file_url || undefined,
+        authoritativeSource: row.source_type === 'ncert' ? 'NCERT Official' : 'Student Upload',
+        description:
+          typeof row.summary?.overview === 'string' && row.summary.overview.trim()
+            ? row.summary.overview
+            : `${String(row.source_type || 'study_material').replace(/_/g, ' ')} synced from SharpMind library`,
+        tags: row.processing_status === 'completed' ? ['Synced', 'Processed'] : ['Synced'],
+      }));
+
+      let merged = [...dbMaterials, ...fallback];
+      if (filters?.fileType && filters.fileType !== 'all') {
+        merged = merged.filter((m) => m.fileType === filters.fileType);
+      }
+      if (filters?.searchQuery?.trim()) {
+        const q = filters.searchQuery.trim().toLowerCase();
+        merged = merged.filter(
+          (m) => m.title.toLowerCase().includes(q) || (m.description || '').toLowerCase().includes(q)
+        );
+      }
+      return merged;
+    } catch {
+      return fallback;
+    }
   }
 
   public async getMaterial(materialId: string): Promise<CurriculumMaterial | null> {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('materials')
+          .select('id, title, source_type, subject_id, curriculum_node_id, file_url, processing_status, summary')
+          .eq('id', materialId)
+          .maybeSingle();
+        if (!error && data) {
+          return {
+            id: data.id,
+            curriculumNodeId: data.curriculum_node_id || '',
+            subjectId: data.subject_id || 'general',
+            title: data.title || 'Untitled Material',
+            fileType: data.file_url && /\.(png|jpe?g|webp|gif)$/i.test(data.file_url) ? 'image' : 'pdf',
+            fileUrl: data.file_url || undefined,
+            downloadUrl: data.file_url || undefined,
+            authoritativeSource: data.source_type === 'ncert' ? 'NCERT Official' : 'Student Upload',
+            description:
+              typeof data.summary?.overview === 'string' ? data.summary.overview : 'Synced study material',
+            tags: data.processing_status === 'completed' ? ['Synced', 'Processed'] : ['Synced'],
+          };
+        }
+      } catch {
+        // Fall through to static fixture lookup
+      }
+    }
     return this.staticFallback.getMaterial(materialId);
   }
 }

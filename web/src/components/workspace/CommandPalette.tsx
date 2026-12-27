@@ -27,6 +27,11 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const [isDesktopApp, setIsDesktopApp] = useState(false);
+  useEffect(() => {
+    setIsDesktopApp(typeof window !== 'undefined' && Boolean(window.sharpMindDesktop));
+  }, []);
+
   const items: CommandItem[] = useMemo(
     () => [
       {
@@ -53,6 +58,18 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         icon: 'library',
         href: '/app/library',
       },
+      ...(isDesktopApp
+        ? [
+            {
+              id: 'focus',
+              label: 'Focus (Desktop)',
+              description: 'Regain-style timer, strict lock, blocker rules, rooms & insights',
+              category: 'Core' as const,
+              icon: 'target' as IconName,
+              href: '/app/focus',
+            },
+          ]
+        : []),
       {
         id: 'upgrade',
         label: 'SharpMind Pro Membership',
@@ -71,7 +88,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         href: '/app/profile',
       },
     ],
-    []
+    [isDesktopApp]
   );
 
   const filteredItems = useMemo(() => {

@@ -11,6 +11,7 @@ import {
 import { evaluateLabTarget, evaluateNumericAnswer } from './evaluate-answer';
 import { InteractiveLab } from './InteractiveLab';
 import { ProgressActionButton, type MorphPhase } from '@/components/ui/interactions';
+import { RichMathText } from '@/components/ui/MathFormula';
 import styles from './Home.module.css';
 
 export interface PlayerSession {
@@ -294,8 +295,12 @@ export function LessonPlayer({
             <h2 id="lesson-player-title" className={styles.playerTitle}>
               {lesson.title}
             </h2>
-            <p className={styles.playerPrompt}>{step.prompt}</p>
-            <p className={styles.playerConceptNote}>{step.conceptNote}</p>
+            <p className={styles.playerPrompt}>
+              <RichMathText text={step.prompt} />
+            </p>
+            <p className={styles.playerConceptNote}>
+              <RichMathText text={step.conceptNote} />
+            </p>
 
             {/* Live Interactive Lab */}
             {step.lab && (
@@ -309,7 +314,9 @@ export function LessonPlayer({
 
             {/* Question Surface */}
             <div className={styles.questionCard} key={`${step.id}-${shakeTick}`}>
-              <p className={styles.questionText}>{step.question}</p>
+              <p className={styles.questionText}>
+                <RichMathText text={step.question} />
+              </p>
 
               {/* 1. Multiple Choice with per-choice diagnostics */}
               {step.answer.type === 'multiple_choice' && (() => {
@@ -336,9 +343,15 @@ export function LessonPlayer({
                       >
                         <span className={styles.choiceTopRow}>
                           <span className={styles.choiceKey}>{idx + 1}</span>
-                          <span className={styles.choiceLabel}>{choice.label}</span>
+                          <span className={styles.choiceLabel}>
+                            <RichMathText text={choice.label} />
+                          </span>
                         </span>
-                        {choice.detail && <span className={styles.choiceDetail}>{choice.detail}</span>}
+                        {choice.detail && (
+                          <span className={styles.choiceDetail}>
+                            <RichMathText text={choice.detail} />
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -386,8 +399,8 @@ export function LessonPlayer({
                     {labTargetStatus.met ? '✓' : '◎'}
                   </span>
                   <div>
-                    <strong>Goal: {step.answer.goalLabel}</strong>
-                    <p>{labTargetStatus.progressText}</p>
+                    <strong>Goal: <RichMathText text={step.answer.goalLabel} /></strong>
+                    <p><RichMathText text={labTargetStatus.progressText} /></p>
                   </div>
                 </div>
               )}
@@ -410,7 +423,7 @@ export function LessonPlayer({
                         className={`${styles.orderItem} ${picked ? styles.orderPicked : ''}`}
                       >
                         <span className={styles.orderBadge}>{picked ? rank + 1 : '·'}</span>
-                        <span>{item.label}</span>
+                        <span><RichMathText text={item.label} /></span>
                       </button>
                     );
                   })}
@@ -422,7 +435,7 @@ export function LessonPlayer({
                 <div className={styles.hintsStack}>
                   {step.hints.slice(0, hintsShown).map((hint, i) => (
                     <div key={i} className={styles.hintBox}>
-                      <strong>Hint {i + 1}:</strong> {hint}
+                      <strong>Hint {i + 1}:</strong> <RichMathText text={hint} />
                     </div>
                   ))}
                 </div>
@@ -431,7 +444,7 @@ export function LessonPlayer({
               {/* Wrong-Answer Diagnostic Feedback */}
               {status === 'wrong' && feedbackMsg && (
                 <div className={styles.feedbackWrong} role="alert">
-                  <strong>Not quite.</strong> {feedbackMsg}
+                  <strong>Not quite.</strong> <RichMathText text={feedbackMsg} />
                 </div>
               )}
 
@@ -441,10 +454,14 @@ export function LessonPlayer({
                   <div className={styles.feedbackCorrectHead}>
                     <strong>Exactly right!</strong>
                     {step.formulaNote && (
-                      <code className={styles.formulaChip}>{step.formulaNote}</code>
+                      <code className={styles.formulaChip}>
+                        <RichMathText text={step.formulaNote} />
+                      </code>
                     )}
                   </div>
-                  <p>{step.explanation}</p>
+                  <p>
+                    <RichMathText text={step.explanation} />
+                  </p>
                   {step.workedSteps && step.workedSteps.length > 0 && (
                     <div className={styles.workedWrap}>
                       <button
@@ -457,7 +474,9 @@ export function LessonPlayer({
                       {showWorked && (
                         <ol className={styles.workedList}>
                           {step.workedSteps.map((line, i) => (
-                            <li key={i}>{line}</li>
+                            <li key={i}>
+                              <RichMathText text={line} />
+                            </li>
                           ))}
                         </ol>
                       )}
@@ -539,7 +558,9 @@ export function LessonPlayer({
                 <h3>Key Takeaways to Remember</h3>
                 <ul>
                   {lesson.coreTakeaways.map((item, i) => (
-                    <li key={i}>{item}</li>
+                    <li key={i}>
+                      <RichMathText text={item} />
+                    </li>
                   ))}
                 </ul>
               </div>

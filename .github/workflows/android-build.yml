@@ -1,0 +1,87 @@
+name: Android app build
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_type:
+        description: Build APK (direct install) or AAB (Google Play Store)
+        required: true
+        default: apk
+        type: choice
+        options:
+          - apk
+          - aab
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/android-build.yml
+      - apps/mobile/**
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build SharpMind Android (${{ inputs.artifact_type || 'apk' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install mobile dependencies
+        working-directory: apps/mobile
+        run: npm ci --legacy-peer-deps
+
+      - name: Run TypeScript check
+        working-directory: apps/mobile
+        run: npm run typecheck
+
+      - name: Generate native Android project with SharpMind Focus Shield module
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --non-interactive --clean
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SHARPMIND_MOBILE_SUPABASE_URL || 'https://vscprtuinxopistikpcs.supabase.co' }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SHARPMIND_MOBILE_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_API_URL: ${{ vars.SHARPMIND_MOBILE_API_URL || 'https://api.sharpmind.live/api/v1' }}
+
+      - name: Build Android artifact
+        working-directory: apps/mobile/android
+        run: |
+          if [ "${{ inputs.artifact_type }}" = "aab" ]; then
+            ./gradlew bundleRelease --no-daemon
+          else
+            ./gradlew assembleRelease --no-daemon
+          fi
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SHARPMIND_MOBILE_SUPABASE_URL || 'https://vscprtuinxopistikpcs.supabase.co' }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SHARPMIND_MOBILE_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_API_URL: ${{ vars.SHARPMIND_MOBILE_API_URL || 'https://api.sharpmind.live/api/v1' }}
+
+      - name: Upload Android APK/AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SharpMind-Android-${{ inputs.artifact_type || 'apk' }}-${{ github.run_number }}
+          path: |
+            apps/mobile/android/app/build/outputs/apk/release/*.apk
+            apps/mobile/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14

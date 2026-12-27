@@ -682,7 +682,6 @@ export class SharpMindApiClient {
       targetDurationMinutes?: number;
       subjectId?: string;
       curriculumNodeId?: string;
-      taskId?: string;
     }) => {
       const res = await this.request<StudySession>('/focus/sessions', {
         method: 'POST',

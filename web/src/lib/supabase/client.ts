@@ -10,6 +10,33 @@ declare global {
         setItem(key: string, value: string): Promise<void>;
         removeItem(key: string): Promise<void>;
       };
+      focus?: {
+        setStrictMode(enabled: boolean): Promise<{ strictMode: boolean }>;
+        setFullscreenFocus(enabled: boolean): Promise<{ fullscreen: boolean }>;
+        notify(title: string, body: string): Promise<boolean>;
+        getStatus(): Promise<{
+          strictMode: boolean;
+          fullscreen: boolean;
+          platform: string;
+          shield?: { active: boolean; supported: boolean; platform: string; blockedCount: number };
+        }>;
+        startShield?(config: {
+          rules: Array<{ id: string; label: string; enabled: boolean }>;
+          youtubeStudyMode: boolean;
+          allowedYtChannels: string[];
+          strictMode: boolean;
+        }): Promise<{ active: boolean; supported: boolean; platform: string; blockedCount: number }>;
+        updateShield?(config: {
+          rules: Array<{ id: string; label: string; enabled: boolean }>;
+          youtubeStudyMode: boolean;
+          allowedYtChannels: string[];
+          strictMode: boolean;
+        }): Promise<{ active: boolean; supported: boolean; platform: string; blockedCount: number }>;
+        stopShield?(): Promise<{ active: boolean; supported: boolean; platform: string; blockedCount: number }>;
+        onDistraction?(
+          listener: (event: { ruleId: string; label: string; processName: string; windowTitle: string; at: string; blockedCount: number }) => void
+        ): () => void;
+      };
       authRedirectUrl(kind: 'signup' | 'password-reset'): string;
     };
   }

@@ -170,7 +170,7 @@ export class FocusService {
         updated_at: endedAt,
       })
       .eq('id', sessionId)
-      .eq('status', 'active')
+      .in('status', ['active', 'paused'])
       .select('*')
       .maybeSingle();
 

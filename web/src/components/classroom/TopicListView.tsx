@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { Subject, ChapterNode, TopicNode } from '@/lib/types/curriculum';
 import { Icon } from '@/components/ui/Icon';
+import { RichMathText } from '@/components/ui/MathFormula';
 import styles from './TopicListView.module.css';
 
 interface TopicListViewProps {
@@ -30,33 +31,45 @@ export const TopicListView: React.FC<TopicListViewProps> = ({
               {subject.name}
             </span>
           </div>
-          <div className={styles.weightageBadge}>
-            <Icon name="award" size="xs" />
-            <span>{chapter.weightagePercent}% Exam Weightage</span>
-          </div>
+          {chapter.weightagePercent > 0 && (
+            <div className={styles.weightageBadge}>
+              <Icon name="award" size="xs" />
+              <span>{chapter.weightagePercent}% Exam Weightage</span>
+            </div>
+          )}
         </div>
 
         <h2 className={styles.chapterTitle}>{chapter.title}</h2>
-        {chapter.description && <p className={styles.chapterDesc}>{chapter.description}</p>}
+        {chapter.description && (
+          <p className={styles.chapterDesc}>
+            <RichMathText text={chapter.description} />
+          </p>
+        )}
       </div>
 
-      {/* Topics Hierarchy */}
+      {/* Official Topics Hierarchy */}
       <div className={styles.topicListSection}>
         <h3 className={styles.sectionTitle}>
           <Icon name="layers" size="sm" />
-          <span>Curriculum Topics & Knowledge Units ({topics.length})</span>
+          <span>Official Chapter Topics ({topics.length})</span>
         </h3>
 
         {topics.length === 0 ? (
           <div className={styles.emptyState}>
             <Icon name="fileText" size="xl" style={{ color: 'var(--color-text-tertiary)', marginBottom: '0.75rem' }} />
             <h4>No Topics Found</h4>
-            <p>Topics for this chapter will activate once syllabus calibration completes.</p>
+            <p>Topics for this chapter will appear here once published.</p>
           </div>
         ) : (
           <div className={styles.topicList}>
             {topics.map((t, idx) => {
-              const prereq = t.prerequisites && t.prerequisites[0];
+              const hasSim = Boolean(
+                t.artifacts?.some((a) => a.simulationId) || t.concepts?.some((c) => c.simulationId)
+              );
+              const formulaCount =
+                t.formulas?.length ||
+                t.concepts?.reduce((sum, c) => sum + (c.coreFormulas?.length || 0), 0) ||
+                0;
 
               const handleClick = (e: React.MouseEvent) => {
                 if (onSelectTopic) {
@@ -80,35 +93,43 @@ export const TopicListView: React.FC<TopicListViewProps> = ({
                   </div>
 
                   <h4 className={styles.topicTitle}>{t.title}</h4>
-                  {t.description && <p className={styles.topicDesc}>{t.description}</p>}
+                  {t.description && (
+                    <p className={styles.topicDesc}>
+                      <RichMathText text={t.description} />
+                    </p>
+                  )}
 
                   <div className={styles.topicBottomRow}>
                     <div className={styles.metaTags}>
                       <span className={styles.metaTag}>
                         <Icon name="clock" size="xs" />
-                        <span>{t.estimatedMinutes || 45} mins</span>
+                        <span>{t.estimatedMinutes || 35} min</span>
                       </span>
 
-                      <span className={styles.metaTag}>
-                        <Icon name="sparkles" size="xs" />
-                        <span>{t.concepts?.length || 1} Concept Model</span>
-                      </span>
-
-                      {prereq && (
-                        <span className={styles.metaTag} title={prereq.title}>
-                          <Icon name={prereq.met ? 'check' : 'lock'} size="xs" />
-                          <span>Prereq: {prereq.title}</span>
+                      {formulaCount > 0 && (
+                        <span className={styles.metaTag}>
+                          <Icon name="sparkles" size="xs" />
+                          <span>{formulaCount} Formula{formulaCount === 1 ? '' : 's'}</span>
                         </span>
                       )}
 
-                      <span className={styles.metaTag} title="Retention stability decay curve (Uncalibrated)">
-                        <Icon name="target" size="xs" />
-                        <span>Retention: 100% (Cold State)</span>
-                      </span>
+                      {hasSim && (
+                        <span
+                          className={styles.metaTag}
+                          style={{
+                            borderColor: 'rgba(56, 189, 248, 0.4)',
+                            color: '#38bdf8',
+                            background: 'rgba(56, 189, 248, 0.1)',
+                          }}
+                        >
+                          <Icon name="cube" size="xs" />
+                          <span>3D Visual</span>
+                        </span>
+                      )}
                     </div>
 
                     <div className={styles.actionArea}>
-                      <span>Open Concepts & PYQs</span>
+                      <span>Study Topic</span>
                       <Icon name="chevronRight" size="xs" />
                     </div>
                   </div>

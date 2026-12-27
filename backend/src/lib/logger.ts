@@ -4,6 +4,15 @@ import { config } from '../config';
 
 export const logger = pino({
   level: config.logging.level,
+  redact: {
+    paths: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      'req.headers["x-retention-secret"]',
+      'res.headers["set-cookie"]',
+    ],
+    censor: '[REDACTED]',
+  },
   transport: config.isDevelopment
     ? {
         target: 'pino-pretty',

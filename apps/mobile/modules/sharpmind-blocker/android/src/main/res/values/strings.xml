@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sharpmind_blocker_service_label">SharpMind Focus Shield</string>
+  <string name="sharpmind_blocker_service_desc">Detects Instagram Reels, YouTube Shorts, Spotlight, and apps you choose to limit so SharpMind can redirect you back to studying. Processed 100% on-device with zero data collection.</string>
+</resources>

@@ -50,6 +50,20 @@ const GREEK_MAP: Record<string, string> = {
   to: '→',
   sum: '∑',
   int: '∫',
+  oint: '∮',
+  partial: '∂',
+  nabla: '∇',
+  propto: '∝',
+  perp: '⊥',
+  parallel: '∥',
+  degree: '°',
+  circ: '°',
+  rightarrow: '→',
+  Rightarrow: '⇒',
+  implies: '⇒',
+  equiv: '≡',
+  in: '∈',
+  therefore: '∴',
 };
 
 // Clean helper to extract balanced curly brace contents: \frac{a}{b} -> [a, b, restIndex]
@@ -160,7 +174,7 @@ export function renderMathFormulaNodes(rawFormula: string): React.ReactNode[] {
       }
     }
 
-    // 5. Superscripts: ^2 or ^{2\theta}
+    // 5. Superscripts: ^2, ^{2\theta}, ^(1/2), ^-15
     if (formula[i] === '^') {
       if (formula[i + 1] === '{') {
         const brace = extractBraceGroup(formula, i + 1);
@@ -173,18 +187,32 @@ export function renderMathFormulaNodes(rawFormula: string): React.ReactNode[] {
           i = brace.nextIndex;
           continue;
         }
-      } else if (i + 1 < formula.length && formula[i + 1] !== ' ') {
-        nodes.push(
-          <sup key={keyIdx++} className={styles.sup}>
-            {formula[i + 1]}
-          </sup>
-        );
-        i += 2;
-        continue;
+      } else if (formula[i + 1] === '(') {
+        const close = formula.indexOf(')', i + 2);
+        if (close !== -1) {
+          nodes.push(
+            <sup key={keyIdx++} className={styles.sup}>
+              {renderMathFormulaNodes(formula.slice(i + 2, close))}
+            </sup>
+          );
+          i = close + 1;
+          continue;
+        }
+      } else {
+        const expMatch = formula.slice(i + 1).match(/^([−-]?[a-zA-Z0-9]+)/);
+        if (expMatch) {
+          nodes.push(
+            <sup key={keyIdx++} className={styles.sup}>
+              {expMatch[1].replace('-', '−')}
+            </sup>
+          );
+          i += 1 + expMatch[1].length;
+          continue;
+        }
       }
     }
 
-    // 6. Subscripts: _0 or _{max}
+    // 6. Subscripts: _0, _{max}, _enc, _net
     if (formula[i] === '_') {
       if (formula[i + 1] === '{') {
         const brace = extractBraceGroup(formula, i + 1);
@@ -197,14 +225,17 @@ export function renderMathFormulaNodes(rawFormula: string): React.ReactNode[] {
           i = brace.nextIndex;
           continue;
         }
-      } else if (i + 1 < formula.length && formula[i + 1] !== ' ') {
-        nodes.push(
-          <sub key={keyIdx++} className={styles.sub}>
-            {formula[i + 1]}
-          </sub>
-        );
-        i += 2;
-        continue;
+      } else {
+        const subMatch = formula.slice(i + 1).match(/^([a-zA-Z0-9]+)/);
+        if (subMatch) {
+          nodes.push(
+            <sub key={keyIdx++} className={styles.sub}>
+              {subMatch[1]}
+            </sub>
+          );
+          i += 1 + subMatch[1].length;
+          continue;
+        }
       }
     }
 
@@ -306,7 +337,11 @@ export const FormulaCard: React.FC<FormulaCardProps> = ({
       <div className={styles.cardHeader}>
         <div className={styles.labelArea}>
           <div className={styles.label}>{label}</div>
-          {description && <div className={styles.desc}>{description}</div>}
+          {description && (
+            <div className={styles.desc}>
+              <RichMathText text={description} />
+            </div>
+          )}
         </div>
       </div>
 
@@ -316,13 +351,105 @@ export const FormulaCard: React.FC<FormulaCardProps> = ({
         <div className={styles.variablesGrid}>
           {variables.map((v, idx) => (
             <div key={idx} className={styles.variableItem}>
-              <span className={styles.varSymbol}>{v.symbol}</span>
-              <span className={styles.varMeaning}>{v.meaning}</span>
-              {v.unit && <span className={styles.varUnit}>[{v.unit}]</span>}
+              <span className={styles.varSymbol}>
+                <MathFormula formula={v.symbol} className={styles.varSymbolMath} />
+              </span>
+              <span className={styles.varMeaning}>
+                <RichMathText text={v.meaning} />
+              </span>
+              {v.unit && v.unit !== '-' && <span className={styles.varUnit}>[{v.unit}]</span>}
             </div>
           ))}
         </div>
       )}
     </div>
   );
+};
+
+// ============================================================================
+// RichMathText — Automatically formats inline LaTeX & natural math notation
+// inside Notes, Questions, Options, Hints, Worked Steps, and Takeaways.
+// Uses pure React JSX (never dangerouslySetInnerHTML).
+// ============================================================================
+
+const INLINE_MATH_PATTERN = new RegExp(
+  [
+    // 1. Explicit LaTeX delimiters: $...$ or \(...\)
+    '(\\$[^$]+\\$|\\\\\\([^)]+\\\\\\))',
+    // 2. LaTeX commands with optional brace args (e.g. \frac{a}{b}, \vec{E}, \varepsilon_0)
+    '(\\\\(?:frac|sqrt|vec|hat|text)\\{[^{}]*(?:\\{[^{}]*\\}[^{}]*)*\\}(?:\\{[^{}]*(?:\\{[^{}]*\\}[^{}]*)*\\})?)',
+    '(\\\\(?:alpha|beta|gamma|delta|Delta|epsilon|varepsilon|theta|lambda|mu|nu|pi|rho|sigma|Sigma|tau|phi|Phi|psi|omega|Omega|infty|cdot|times|pm|approx|le|ge|ne|to|sum|int|oint|partial|nabla|propto|perp|parallel|implies|Rightarrow|sin|cos|tan|ln|log|lim)(?:_[\\{a-zA-Z0-9\\}]+|\\^[\\{a-zA-Z0-9()−\\-+\\/]+)*)',
+    // 3. Dimensional brackets like [M^0 L^0 T^0] or [ML²T⁻¹]
+    '(\\[(?:[MLTIΘ][\\^0-9−\\-+\\s²³¹⁴]*)+\\])',
+    // 4. Math variables/numbers with explicit ^ exponent or _ subscript: 10^-6, x^(1/2), q_enc, E_L, F_net, v_x
+    '((?<![a-zA-Z0-9])(?:\\d+(?:\\.\\d+)?|[a-zA-Zα-ωΑ-ΩΔΦεθλμρστω]+)(?:\\^(?:\\{[^{}]+\\}|\\([^)]+\\)|[−-]?[a-zA-Z0-9]+)|_(?:\\{[^{}]+\\}|[a-zA-Z0-9]+))+)',
+    // 5. Inline arrows & comparisons outside words
+    '(=>|<=|>=|!=)',
+    // 6. Simple unicode integral / trig / prime expressions like ∫₀³ or f′(x)
+    '(∮|∫(?:[₀-₉⁰-⁹_\\^a-zA-Z0-9/π]+)*)',
+  ].join('|'),
+  'g'
+);
+
+function formatInlineToken(token: string, key: number): React.ReactNode {
+  if (token === '=>') return <span key={key} className={styles.inlineSym}>⇒</span>;
+  if (token === '<=') return <span key={key} className={styles.inlineSym}>≤</span>;
+  if (token === '>=') return <span key={key} className={styles.inlineSym}>≥</span>;
+  if (token === '!=') return <span key={key} className={styles.inlineSym}>≠</span>;
+
+  // Strip $...$ or \(...\) delimiters
+  let expr = token;
+  if (expr.startsWith('$') && expr.endsWith('$')) {
+    expr = expr.slice(1, -1);
+  } else if (expr.startsWith('\\(') && expr.endsWith('\\)')) {
+    expr = expr.slice(2, -2);
+  }
+
+  return (
+    <span key={key} className={styles.inlineMath}>
+      {renderMathFormulaNodes(expr)}
+    </span>
+  );
+}
+
+/**
+ * Formats natural mathematical expressions, LaTeX macros, exponents (10^-6, x^(1/2)),
+ * subscripts (q_enc, F_net, E_L), dimensional brackets ([M^0 L^0 T^0]), and symbols
+ * cleanly inline inside any prose paragraph, note, question, option, hint, or solution.
+ */
+export const RichMathText: React.FC<{ text: string; className?: string }> = ({
+  text,
+  className,
+}) => {
+  if (!text) return null;
+
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+
+  INLINE_MATH_PATTERN.lastIndex = 0;
+  while ((match = INLINE_MATH_PATTERN.exec(text)) !== null) {
+    const token = match[0];
+    // Skip accidental matches inside snake_case code identifiers with multiple underscores like top_phy_12
+    const nextChar = text[match.index + token.length];
+    if (token.includes('_') && nextChar === '_') {
+      continue;
+    }
+
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    parts.push(formatInlineToken(token, key++));
+    lastIndex = match.index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  if (className) {
+    return <span className={className}>{parts}</span>;
+  }
+  return <>{parts}</>;
 };

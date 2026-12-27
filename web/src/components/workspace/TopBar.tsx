@@ -22,6 +22,7 @@ interface TopBarProps {
 const ROUTE_TITLES: Record<string, string> = {
   '/app': 'Home',
   '/app/classroom': 'Classroom Stream',
+  '/app/focus': 'Focus',
   '/app/library': 'Curriculum Library',
   '/app/upgrade': 'SharpMind Pro',
   '/app/profile': 'Student Profile',

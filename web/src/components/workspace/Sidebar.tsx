@@ -42,6 +42,27 @@ interface SidebarProps {
 
 export function Sidebar({ isCollapsed, onToggleCollapse, isMobileOpen, onCloseMobile }: SidebarProps) {
   const pathname = usePathname();
+  const [isDesktopApp, setIsDesktopApp] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsDesktopApp(typeof window !== 'undefined' && Boolean(window.sharpMindDesktop));
+  }, []);
+
+  const groups = React.useMemo(
+    () =>
+      NAVIGATION_GROUPS.map((g) =>
+        g.id === 'learn' && isDesktopApp
+          ? {
+              ...g,
+              items: [
+                ...g.items,
+                { id: 'focus', label: 'Focus', href: '/app/focus', icon: 'target' as IconName },
+              ],
+            }
+          : g
+      ),
+    [isDesktopApp]
+  );
 
   return (
     <>
@@ -65,7 +86,7 @@ export function Sidebar({ isCollapsed, onToggleCollapse, isMobileOpen, onCloseMo
         </div>
 
         <nav className={styles.navContainer}>
-          {NAVIGATION_GROUPS.map((group) => (
+          {groups.map((group) => (
             <div key={group.id} className={styles.navGroup}>
               <div className={styles.groupLabel}>{group.title}</div>
               {group.items.map((item) => {

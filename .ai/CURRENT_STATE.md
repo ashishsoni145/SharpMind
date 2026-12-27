@@ -370,3 +370,106 @@ The Windows Actions workflow `.github/workflows/windows-desktop.yml` now builds 
 - **Study Ecosystem Zone (`web/src/components/home/`):** added ambient dual-radial backdrop on workspace shell, ecosystem header badge with live dot, time-of-day greeting, 3-tile ecosystem jump strip (`Classroom Stream`, `Curriculum Library`, `Student Identity`), and `resetProgress()` in `use-learning-progress.ts`.
 - **Verification:** `npm run typecheck:web` (exit 0), `git diff --check` (exit 0), live dev server compiled cleanly and returned HTTP 200 on `/`, `/app/`, `/app/profile/`, `/login/`. Production `next build` was intentionally NOT run while `next dev` (`localhost:3000`) holds `web/.next`.
 - **Unverified / Next Checkpoint:** Visual inspection in browser (dark ↔ light wipe animation, toggle squash, hold-to-confirm, magnetic drift, pill glide, progress morph, mobile widths) and final `next build` once dev server is stopped before re-deploying to Vercel.
+
+
+## Classroom Overhaul (Strict Class Scoping, Math Formatting, Conditional Visuals, PYQ/NCERT/Practice) — 2026-12-25
+
+- **Live Supabase audit (truthful baseline):**
+  - `subjects`: 6; `curriculum_nodes`: 106 chapters (56 Class 11, 50 Class 12); `questions`: 52 rows total (**~40 rows** are `Unique Test PYQ: ...` unit-test artifacts with `curriculum_node_id: null` — filtered out in UI, NOT silently deleted from DB).
+  - Real `simulationId` mappings exist on **16 topics** (32 lines across `artifacts` & `concepts` in `ncert-topics-data.ts`).
+- **Changes made (`web/` only):**
+  - `web/src/app/app/classroom/page.tsx`: Reads `grade` (`class_11` / `class_12` / `dropper`) and `targetExams` from `settingsAdapter.getSettings(user.id)`. Strictly scopes chapters to the student's enrolled class and hides all `All Grades` / `Class 11` / `Class 12` filter pills. Supports persisted `Boards` / `JEE` exam track switch.
+  - `web/src/components/classroom/ChapterListView.tsx` & `TopicListView.tsx`: Removed noisy internal jargon (`Uncalibrated (p=0.10)`, `Retention: 100% (Cold State)`). Groups Dropper syllabus into `Class 11 Foundations` & `Class 12 Core`. Shows subtle `3D Visual` badge ONLY on topics with a real `simulationId`.
+  - `web/src/components/classroom/TopicDetailView.tsx`:
+    - **Detailed Notes**: Clean overview, structured sections, takeaways, exam tips, and common mistakes.
+    - **Formula Sheet**: Formatted word-equations via upgraded `MathFormula` & `FormulaCard` (`\oint`, `\partial`, `\nabla`, `\propto`, `\perp`, `\parallel`, variable legends rendered through `MathFormula`, full light-mode styles).
+    - **Visual Artifact tab**: **Strictly hidden** when a topic has no real registered `simulationId` (bounces `?tab=artifacts` back to `notes`). Enhanced with `SIMULATION_GUIDES` observation checklists & key equation block when present.
+    - **Exam PYQs & Practice**: `GlideTabs` sub-tabs — **Boards**: `PYQ` (2026–2019 year accordions with set/pattern labels & honest empty state for unindexed years) · `NCERT` · `Practice` (Easy → Moderate → Advanced). **JEE**: `PYQ` (year accordions) · `Practice`. Every question has **`Show step-by-step solution`** toggle + optional hint & MCQ feedback.
+  - `web/src/lib/curriculum/curated-topic-bank.ts`: Seeded verified flagship entries for **Class 12 Physics Ch 1 (`Electric Charges and Fields`)** from web searches (CBSE 2019–2025 recurring verified problems/patterns, NCERT exercises, JEE Main 2021/2022/2024 verified Gauss-law questions, Easy → Advanced practice) plus `SIMULATION_GUIDES` for 8 real simulations.
+- **Verification:** `npm run typecheck:web` (exit 0), `git diff --check` (exit 0), live HTTP 200 on `/app/classroom/`, `?subject=physics`, and `?subject=physics&chapter=c0000001-0000-0000-0000-000000000003&topic=top-phy-12-01-04&tab=questions`. Production `next build` skipped while dev server runs on `:3000`.
+- **Honest scope gap / Next checkpoint:** Only flagship Chapter 1 (`Electric Charges and Fields`) + ~12 clean DB rows have curated PYQs/NCERT/Practice right now; remaining 105 chapters need bulk verified ingestion (never fabricated). Confirm if you want the ~40 `Unique Test PYQ:` rows deleted from live Supabase `questions`.
+
+
+## Sitewide Inline Math Formatting (`RichMathText`) — 2026-12-25
+
+- Added `<RichMathText text="..." />` to `web/src/components/ui/MathFormula.tsx` (+ `.inlineMath`/`.inlineSym` in `MathFormula.module.css`) reusing `renderMathFormulaNodes` via pure React JSX (zero `dangerouslySetInnerHTML`).
+- Enhanced superscript/subscript parsing (`10^-6`, `x^(1/2)`, `q_enc`, `F_net`, `E_L`), dimensional brackets (`[M^0 L^0 T^0]`), explicit `$...$` / `\(...\)`, raw LaTeX macros (`\frac`, `\sqrt`, `\vec`, `\oint`, `\int`, Greek), and `=>`/`<=`/`>=`/`!=` arrows while preserving normal English prose.
+- Wired `<RichMathText />` across **FormulaCard** (`description`, `variables[].meaning`), **Classroom** (`TopicDetailView`: notes overview/paragraphs/takeaways/tips/misconceptions, simulation observations, questions, options, hints, step-by-step solutions, final answers; `ChapterListView` & `TopicListView` descriptions), and **Home** (`LessonPlayer`: prompts, concept notes, questions, choices, lab goals, order steps, hints, explanations, formula chips, worked steps, takeaways; `HomeExperience`: hero hook & Concept Sheet).
+- **Verified:** `npm run typecheck:web` (exit 0), `git diff --check` (exit 0 after removing EOF blank line in `TopicDetailView.module.css`), HTTP 200 on `/app/`, `/app/classroom/`, topic notes & questions routes.
+
+
+## Regain-Style Focus Suite (Desktop Only) & Expo Mobile App (`apps/mobile`) — 2026-12-27
+
+- **Web browser app stays clean:** `Focus` is intentionally **hidden** from `Sidebar.tsx` & `CommandPalette.tsx` in regular browsers, and `/app/focus` redirects back to `/app` unless `window.sharpMindDesktop` is present.
+- **Desktop Focus (`apps/desktop/` + `web/src/components/focus/`):**
+  - Added safe, origin-guarded Electron IPC handlers in `apps/desktop/main.cjs` & `preload.cjs` (`sharp:focus:set-strict`, `set-fullscreen`, `notify`, `get-status`) supporting Always-on-Top Strict Mode, `powerSaveBlocker`, close-guard notification, fullscreen focus, and OS break notifications.
+  - Built full 4-tab Regain-style Focus Suite: `FocusSuite.tsx`, `FocusSuite.module.css`, `focus-audio.ts` (Web Audio synthesized soundscapes: Brown noise, Soft Rain, Alpha 10 Hz binaural, White noise), `focus-store.ts` (per-user persistence).
+  - Tabs: **Timer** (Pomodoro / Countdown / Stopwatch + subject tags + Strict Mode + Focus Guard + soundscapes), **Block & Limits** (Reels/Shorts/app toggles, daily caps, YouTube Study Mode allowlist, Smart Schedules), **Focus Rooms** (private code + room lobby preview), **Insights** (daily/total hours, streak, strict %, guard nudges, 7-day bar chart, subject breakdown).
+- **Standalone Expo Mobile App (`apps/mobile/` — outside root workspaces, Vercel builds untouched):**
+  - Expo SDK 53 + Expo Router (`src/app/`) wired to the **same Supabase Auth & backend API** (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_API_URL` in gitignored `apps/mobile/.env`).
+  - Added `query-string` transitive dependency required by `expo-router@5.0.0`.
+  - Screens: `login`, `signup`, and 5 bottom tabs: **Home** (streaks, XP, 5 STEM quick labs), **Classroom** (live Supabase subjects, strict profile-class chapters, Boards/JEE switch), **Focus** (full Regain-style suite: Timer, Focus Guard via `AppState`, Blocker rules & YouTube Study Mode, Rooms, Insights), **Library** (live Supabase `study_materials`), **Profile** (class/board badges, Dark/Light switch, Sign Out).
+- **Honest platform limitation:** True OS-level blocking of other apps/Instagram Reels/YouTube Shorts requires a native dev build (`eas build --profile development`) with Android `AccessibilityService` + `UsageStatsManager` (or iOS `FamilyControls`) wired behind `apps/mobile/src/lib/focus-blocker.ts`. Study room presence counts are illustrative local placeholders until Supabase Realtime is added.
+- **Verification:**
+  - `npm --prefix apps/desktop run typecheck` (exit 0) & `npm --prefix apps/desktop test` (`5/5` passed).
+  - `npm run typecheck:web` (exit 0).
+  - `npm --prefix apps/mobile run typecheck` (exit 0).
+  - `npm --prefix apps/mobile run export:web` (exit 0, `788` modules, exported `dist/`).
+  - `git diff --check` (exit 0, CRLF warnings only).
+- **Next checkpoint:** Preview Expo mobile app live on `http://localhost:8081` (or Expo Go QR code), visually inspect Desktop Focus (`npm --prefix apps/desktop run dev` with web running), and optionally wire Focus sessions/rooms to Supabase Realtime + build native Android dev client for OS-level Reels/Shorts blocking.
+
+
+## Expo SDK 53 Alignment & Phone Compatibility Fixes — 2026-12-27
+
+- **Root causes fixed (`apps/mobile/` + `.gitignore`):**
+  - Added missing `.expo/` and `apps/mobile/dist/` entries to root `.gitignore`.
+  - Installed missing required peer dependency `expo-font` (`~13.3.2`, auto-registered in `apps/mobile/app.json` plugins) and aligned all SDK 53 packages: `expo-router@~5.1.11`, `react-native@0.79.6`, `react-native-screens@~4.11.1`, plus `react-native-url-polyfill@^4.0.0`.
+- **Phone / Expo Go runtime fixes:**
+  - `apps/mobile/src/lib/supabase.ts`: loads `react-native-url-polyfill/auto` on native (`Platform.OS !== 'web'`) so Supabase JS URL parsing works reliably on Hermes.
+  - `apps/mobile/src/lib/api.ts`: rewrites `localhost`/`127.0.0.1` in `EXPO_PUBLIC_API_URL` to the dev PC's LAN IP via `Constants.expoConfig?.hostUri` when running on a physical phone.
+  - `apps/mobile/src/app/(tabs)/_layout.tsx`: applies `useSafeAreaInsets()` bottom padding (`bottomPad = Math.max(insets.bottom, 10)`, `height: 58 + bottomPad`) so the tab bar label (`Library`, etc.) never clips on gesture nav bars.
+  - `apps/mobile/src/app/(tabs)/{index,classroom,library,focus,profile}.tsx`: added `edges={['top']}` to `SafeAreaView` for proper Android edge-to-edge layout.
+  - `apps/mobile/src/app/(tabs)/{profile,focus}.tsx`: explicit `trackColor`, `thumbColor`, and `ios_backgroundColor` on all `Switch` controls so unchecked switches stay visible across Android, iOS, and Web.
+  - `apps/mobile/src/app/(tabs)/focus.tsx`: switched timer completion log save to functional `setSessions((current) => ...)` and removed `sessions` from the `setInterval` effect dependency array.
+- **Verification:**
+  - `npx expo-doctor` (in `apps/mobile`): exit 0 — **`18/18 checks passed. No issues detected!`**
+  - `npm --prefix apps/mobile run typecheck`: exit 0 (`tsc --noEmit`).
+  - `npm --prefix apps/mobile run export:web`: exit 0 (`794` modules, `37` assets, `dist/` exported).
+  - `npx expo export --platform android --no-bytecode --output-dir dist-android`: exit 0 (`1072` modules bundled, `43` assets; temp `dist-android` deleted — prior to `query-string@7.1.3` downgrade).
+  - **Hermes regex fix (`query-string@10.0.1` → `7.1.3`):** Phone Expo Go reported `[runtime not ready]: SyntaxError: 120739:73:Invalid regular expression: Invalid flags, js engine: hermes`. Root cause was `query-string@10.0.1` using ES2024 `/v`, `/gv`, and `/ivy` RegExp flags (plus `.toSorted()`), unsupported by Hermes on SDK 53. Downgraded to CommonJS/ES2019-safe `query-string@7.1.3` (matching `expo-router`'s `queryString.stringify` calls) and cleared Metro cache. Verified live on both fresh Metro bundles:
+    - Android: HTTP `200`, `132,449` lines, `0` `/v` flags, `0` `toSorted()`, `0` non-`gimsuy` `new RegExp` flags.
+    - iOS: HTTP `200`, `132,762` lines, `0` `/v` flags, `0` `toSorted()`.
+  - `git diff --check`: exit 0 (CRLF normalization warnings only).
+- **Known Windows environment note / Next checkpoint:** Local Windows `expo export --platform android` fails only at the final `hermesc.exe` bytecode compilation step (`Error: spawn UNKNOWN`) after bundling all 1072/1072 modules. This does not affect Expo Go on a real phone (Metro serves the JS bundle directly over HTTP) or EAS cloud builds (which compile Hermes bytecode on Linux). Test on a physical phone via `Set-Location apps/mobile; npx expo start --clear` (add `--tunnel` if Wi-Fi firewall blocks LAN).
+
+
+## Full Cross-Platform Audit, Real OS Focus Shield & Mobile Feature Parity — 2026-12-27
+
+- **Critical bugs discovered & fixed during audit:**
+  1. **`apps/mobile/src/app/(tabs)/library.tsx` queried non-existent table `study_materials`** and swallowed errors silently (`public.materials` is the real live Supabase table with 0 rows today). Fixed to query `public.materials`, surface errors honestly with Retry, and show verified NCERT/CBSE/NTA official portal references when empty. Also wired `web/src/lib/adapters/curriculum/supabase-curriculum-adapter.ts` `getAllMaterials()`/`getMaterial()` to check `public.materials` first with static curated fallback.
+  2. **`backend/src/lib/logger.ts`** lacked header redaction — added `pino` `redact` for `authorization`, `cookie`, `x-retention-secret`, and `set-cookie` (verified `[REDACTED]` in test output).
+  3. **`backend/src/modules/focus/focus.service.ts`** rejected completing a paused session (`.eq('status', 'active')`) — widened to `.in('status', ['active', 'paused'])`.
+  4. **`web/src/packages/api-client/index.ts`** removed stale `taskId?: string` leftover from dropped Study Planner.
+  5. **`web/src/components/focus/FocusSuite.tsx`** moved timer completion & backend `startSession`/`pauseSession`/`resumeSession` side effects out of React state updaters (StrictMode safe), wired real backend session persistence + history hydration, replaced hardcoded fake room counts (`142`/`89`/`64`/`37`) with **real Supabase Realtime Presence** (`sharpmind:focus-rooms:presence`), and connected the new Windows Focus Shield bridge.
+- **Desktop App (`apps/desktop/` — real Windows Focus Shield):**
+  - Added zero-dependency `focus-monitor.cjs` (Win32 `GetForegroundWindow` + process/title probe spawned only while Focus is active on Windows). Detects Instagram Reels, YouTube Shorts, Snapchat Spotlight, Facebook Reels, X/Twitter, Reddit, Discord, Steam/games, and non-study YouTube titles in Study Mode; fires native OS notifications, snaps SharpMind back to front in Strict Mode, and emits `sharp:focus:distraction` IPC events.
+  - Added unit tests `apps/desktop/test/focus-monitor.test.cjs` (**8/8** total desktop tests pass).
+- **Android App (`apps/mobile/` — real native Kotlin Reels/Shorts Blocker + Play Store readiness):**
+  - Built real Expo Native Module `apps/mobile/modules/sharpmind-blocker/` (`ReelsBlockerService.kt` `AccessibilityService`, `BlockerOverlayActivity.kt`, `BlockerConfigStore.kt`, `SharpMindBlockerModule.kt` with `UsageStatsManager` daily app usage & real blocked events log) — 100% on-device privacy, zero screen text transmitted.
+  - Added Expo Config Plugin `apps/mobile/plugins/withSharpMindBlocker.js` (minimal `<queries>` instead of `QUERY_ALL_PACKAGES`, `PACKAGE_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `POST_NOTIFICATIONS`).
+  - Added Play-Store-compliant **Prominent Accessibility Disclosure modal** inside `focus.tsx` before opening Accessibility Settings.
+  - Generated real PNG assets (`assets/icon.png`, `adaptive-icon.png`, `splash-icon.png`), updated `app.json` (`versionCode: 1`) & `eas.json` (`production` Android `app-bundle` `.aab`), added `.github/workflows/android-build.yml` (`expo prebuild` + Gradle APK/AAB on `ubuntu-latest`), and ignored `apps/mobile/android/` & `apps/mobile/ios/` in `.gitignore`.
+  - Upgraded Mobile parity: **Home** (real date-based streaks, daily XP goal bar, 5 tracks × 2 multi-step lessons = 10 lessons, MC + numeric, hints, anti-spam XP), **Classroom** (Subjects → Class-scoped Chapters → Concepts/Topics → Notes · Formulas · Exam Qs with Boards/JEE tracks & step-by-step solutions, filtering `Unique Test PYQ:`), **Focus** (wall-clock persisted timer, backend API sync, real native permissions/usage/blocked log, YouTube Study Mode allowlist, Smart Schedules, live Supabase Realtime Presence rooms shared with Desktop, 7-day chart + subject insights), **Library** (`public.materials` + search + official links), **Profile** (editable Name/Username/Class/Board + Password change + Theme), **Auth** (8-digit OTP verification + Forgot Password).
+- **Download pages (`landing/` & `web/`):** Updated `download/page.tsx` with honest status badges and env-configurable `NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL` / `NEXT_PUBLIC_PLAYSTORE_URL`.
+- **Verification results:**
+  - `npm run typecheck:landing` (0), `typecheck:backend` (0), `typecheck:web` (0 after `FocusSuite.tsx` optional-method guard fix).
+  - `npm --prefix backend run build` (0, templates copied); focused backend tests `otp-verification-flow` + `security-authorization`: **38/38 passed**.
+  - `npm --prefix landing run build` (0, **16/16** routes); `npm --prefix web run build` (0, **37/37** routes).
+  - `npm --prefix apps/desktop run typecheck` (0) & `test` (**8/8 passed**).
+  - `npm --prefix apps/mobile run typecheck` (0), `npx expo-doctor` (**18/18 passed**), `npx expo config --type introspect` verified plugin & permissions, `export:web` (0, **803** modules, **37** assets), `expo export --platform android --no-bytecode` (0, **1076** modules, **43** assets).
+- **Honest environment / release blockers remaining (cannot be verified on this PC):**
+  - Local PC lacks JDK (`java`/`javac`), Android SDK (`adb`/`gradle`), and local `electron.exe`. Real signed Play Store `.aab` / test `.apk` must be built via `.github/workflows/android-build.yml` or `eas build --platform android`, and Windows `.exe`/`.msi` via `.github/workflows/windows-desktop.yml`.
+  - Release signing keystore (Play Store upload key / Windows Authenticode certificate) and Google Play Console AccessibilityService declaration video must be provided before public store release.
+  - Real on-device blocking verification of Instagram Reels / YouTube Shorts requires installing the compiled APK/AAB on a physical Android phone and enabling Accessibility + Usage Access + Overlay permissions (Expo Go cannot load native `AccessibilityService`).
+  - Curated Classroom content is seeded in full for Class 12 Physics Ch 1 (`Electric Charges and Fields`); remaining chapters use live DB concepts/questions and honest empty states (never fabricated).
+  - Live Supabase `public.materials` currently has 0 rows; `public.questions` still contains ~40 `Unique Test PYQ:` test artifacts filtered out in UI (not deleted from DB without explicit confirmation).

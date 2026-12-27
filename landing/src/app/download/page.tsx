@@ -11,12 +11,56 @@ export const metadata: Metadata = {
     'Access SharpMind on web, Android, iOS, Windows, and macOS. One account, one Student Model, every device.',
 };
 
+const appBase = process.env.NEXT_PUBLIC_APP_URL || 'https://app.sharpmind.live';
+const windowsUrl = process.env.NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL || '';
+const playStoreUrl = process.env.NEXT_PUBLIC_PLAYSTORE_URL || '';
+
 const platforms = [
-  { name: 'Web App', icon: '🌐', status: 'available' as const, description: 'Access SharpMind from any browser — no download required.', action: 'Open Web App', href: '/app' },
-  { name: 'Android', icon: '📱', status: 'coming' as const, description: 'Native Android app optimised for phones and tablets.', action: 'Coming Soon', href: '#' },
-  { name: 'iOS', icon: '🍎', status: 'coming' as const, description: 'Native iPhone and iPad app with full feature parity.', action: 'Coming Soon', href: '#' },
-  { name: 'Windows', icon: '💻', status: 'coming' as const, description: 'Desktop app for focused study sessions on Windows 10+.', action: 'Coming Soon', href: '#' },
-  { name: 'macOS', icon: '🖥️', status: 'coming' as const, description: 'Native macOS app with system integration.', action: 'Coming Soon', href: '#' },
+  {
+    name: 'Web App',
+    icon: '🌐',
+    status: 'available' as const,
+    badge: 'Available Now',
+    description: 'Access SharpMind Home, Classroom, Formulas, PYQs, and Library from any browser — no download required.',
+    action: 'Open Web App',
+    href: `${appBase}/app`,
+  },
+  {
+    name: 'Android (Google Play)',
+    icon: '📱',
+    status: playStoreUrl ? ('available' as const) : ('coming' as const),
+    badge: playStoreUrl ? 'Available Now' : 'Build Pipeline Ready',
+    description: 'Native Expo + Kotlin Focus Shield app blocking Instagram Reels, YouTube Shorts, Spotlight & daily-capped apps.',
+    action: playStoreUrl ? 'Get on Google Play' : 'Play Store Build Ready',
+    href: playStoreUrl || '#',
+  },
+  {
+    name: 'Windows Desktop',
+    icon: '💻',
+    status: windowsUrl ? ('available' as const) : ('coming' as const),
+    badge: windowsUrl ? 'Available Now' : 'Build Pipeline Ready',
+    description: 'Electron desktop app with Focus Shield window monitoring, Strict Mode lock, and encrypted session storage.',
+    action: windowsUrl ? 'Download for Windows (.exe)' : 'Windows Installer Ready',
+    href: windowsUrl || '#',
+  },
+  {
+    name: 'iOS',
+    icon: '🍎',
+    status: 'coming' as const,
+    badge: 'Coming Soon',
+    description: 'iPhone and iPad app powered by the same Expo codebase. System-wide blocking requires Apple FamilyControls entitlement.',
+    action: 'Coming Soon',
+    href: '#',
+  },
+  {
+    name: 'macOS',
+    icon: '🖥️',
+    status: 'coming' as const,
+    badge: 'Planned',
+    description: 'Desktop companion for macOS with shared Supabase sync.',
+    action: 'Planned',
+    href: '#',
+  },
 ];
 
 export default function DownloadPage() {
@@ -42,7 +86,7 @@ export default function DownloadPage() {
                 <div className={styles.platformHeader}>
                   <span className={styles.platformIcon}>{platform.icon}</span>
                   <Badge variant={platform.status === 'available' ? 'success' : 'coming'}>
-                    {platform.status === 'available' ? 'Available Now' : 'Coming Soon'}
+                    {platform.badge}
                   </Badge>
                 </div>
                 <CardTitle>{platform.name}</CardTitle>

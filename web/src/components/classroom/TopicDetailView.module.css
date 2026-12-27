@@ -814,4 +814,71 @@
   color: #A6A6A6;
 }
 
+/* Light Mode Parity for Notes, Formulas, Artifacts & PYQ Cards */
+:global(html[data-theme='light']) .topicHero,
+:global(html[data-theme='light']) .noteSectionCard,
+:global(html[data-theme='light']) .notesOverviewCard,
+:global(html[data-theme='light']) .artifactCard,
+:global(html[data-theme='light']) .questionCard,
+:global(html[data-theme='light']) .formulaSheetContainer {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  color: #0b0d12;
+}
+
+:global(html[data-theme='light']) .topicCode,
+:global(html[data-theme='light']) .tabCount,
+:global(html[data-theme='light']) .qNum,
+:global(html[data-theme='light']) .examTag,
+:global(html[data-theme='light']) .marksBadge,
+:global(html[data-theme='light']) .optionItem,
+:global(html[data-theme='light']) .hintBtn,
+:global(html[data-theme='light']) .solBtn,
+:global(html[data-theme='light']) .prereqItem {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0b0d12;
+}
+
+:global(html[data-theme='light']) .tabBtnActive .tabCount {
+  background: #0b0d12;
+  color: #ffffff;
+}
+
+:global(html[data-theme='light']) .optionCorrect {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: #10b981;
+  color: #065f46;
+}
+
+:global(html[data-theme='light']) .optionIncorrect {
+  background: rgba(225, 29, 72, 0.12);
+  border-color: #e11d48;
+  color: #9f1239;
+}
+
+:global(html[data-theme='light']) .solutionBox {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #0b0d12;
+}
+
+:global(html[data-theme='light']) .hintBox {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #0b0d12;
+}
+
+:global(html[data-theme='light']) .solutionText,
+:global(html[data-theme='light']) .noteParagraph,
+:global(html[data-theme='light']) .overviewText,
+:global(html[data-theme='light']) .questionText {
+  color: #1e293b;
+}
+
+:global(html[data-theme='light']) .tabsNav {
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+
 

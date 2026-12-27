@@ -4,8 +4,9 @@ import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { WorkspaceLoadingSkeleton } from '@/components/workspace/WorkspaceLoadingSkeleton';
 import { Icon } from '@/components/ui/Icon';
-import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
+import { useAuth } from '@/lib/auth/auth-context';
+import { settingsAdapter } from '@/lib/adapters/settings';
 import { ClassroomBreadcrumbs } from '@/components/classroom/ClassroomBreadcrumbs';
 import { ClassroomFilterBar } from '@/components/classroom/ClassroomFilterBar';
 import { SubjectCardGrid } from '@/components/classroom/SubjectCardGrid';
@@ -13,6 +14,7 @@ import { ChapterListView } from '@/components/classroom/ChapterListView';
 import { TopicListView } from '@/components/classroom/TopicListView';
 import { TopicDetailView, type TopicTab } from '@/components/classroom/TopicDetailView';
 import { curriculumAdapter } from '@/lib/adapters/curriculum';
+import type { ExamTrack } from '@/lib/curriculum/curated-topic-bank';
 import type {
   Subject,
   ChapterNode,
@@ -24,6 +26,7 @@ import styles from './classroom.module.css';
 
 function ClassroomHierarchyContent() {
   const router = useRouter();
+  const { user } = useAuth();
   const { showToast } = useToast();
   const searchParams = useSearchParams();
 
@@ -36,8 +39,11 @@ function ClassroomHierarchyContent() {
     rawTab === 'notes' || rawTab === 'formulas' || rawTab === 'artifacts' || rawTab === 'questions'
       ? rawTab
       : 'notes';
-  const gradeParam = searchParams.get('grade') || 'all';
   const searchParam = searchParams.get('search') || '';
+
+  // Profile-driven strict class scoping & exam track
+  const [studentGrade, setStudentGrade] = useState<string>('class_12');
+  const [examTrack, setExamTrack] = useState<ExamTrack>('boards');
 
   // Local state
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -48,24 +54,54 @@ function ClassroomHierarchyContent() {
   const [chapterCounts, setChapterCounts] = useState<Record<string, number>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Search and filter state
   const [searchQuery, setSearchQuery] = useState(searchParam);
-  const [selectedGrade, setSelectedGrade] = useState(gradeParam);
 
-  // Sync state with URL params
   useEffect(() => {
     setSearchQuery(searchParam);
   }, [searchParam]);
 
+  // Hydrate student's chosen class & exam track strictly from profile
+  const userId = user?.id || '';
   useEffect(() => {
-    setSelectedGrade(gradeParam);
-  }, [gradeParam]);
+    if (!userId) return;
+    let mounted = true;
+    settingsAdapter
+      .getSettings(userId)
+      .then((s) => {
+        if (!mounted) return;
+        const g = s.academicProfile?.grade;
+        if (g === 'class_11' || g === 'class_12' || g === 'dropper') {
+          setStudentGrade(g);
+        }
+        const goals = (s.academicProfile as { targetExams?: string[] })?.targetExams || [];
+        const hasJee = goals.some((x) => x.toLowerCase().includes('jee'));
+        const savedTrack = typeof window !== 'undefined' ? localStorage.getItem('sharpmind_exam_track') : null;
+        if (savedTrack === 'jee' || savedTrack === 'boards') {
+          setExamTrack(savedTrack);
+        } else {
+          setExamTrack(hasJee ? 'jee' : 'boards');
+        }
+      })
+      .catch(() => {
+        // Keep safe defaults
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [userId]);
 
-  // Load initial curriculum taxonomy
+  const handleExamTrackChange = (track: ExamTrack) => {
+    setExamTrack(track);
+    try {
+      localStorage.setItem('sharpmind_exam_track', track);
+    } catch {
+      // Ignore storage error
+    }
+  };
+
+  // Load subjects and chapter counts strictly scoped to student's class
   useEffect(() => {
     let isMounted = true;
-
     async function loadInitialData() {
       setIsLoading(true);
       setError(null);
@@ -74,11 +110,13 @@ function ClassroomHierarchyContent() {
         if (!isMounted) return;
         setSubjects(subs);
 
-        // Calculate chapter counts across subjects
         const counts: Record<string, number> = {};
         for (const sub of subs) {
           const chs = await curriculumAdapter.getChapters(sub.id);
-          counts[sub.id] = chs.length;
+          counts[sub.id] =
+            studentGrade === 'dropper'
+              ? chs.length
+              : chs.filter((c) => c.gradeId === studentGrade).length;
         }
         if (!isMounted) return;
         setChapterCounts(counts);
@@ -94,38 +132,33 @@ function ClassroomHierarchyContent() {
         if (isMounted) setIsLoading(false);
       }
     }
-
     loadInitialData();
-
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [studentGrade, showToast]);
 
-  // Load chapters when a subject is selected
+  // Load chapters for selected subject
   useEffect(() => {
     if (!subjectId) {
       setAllChapters([]);
       return;
     }
-
     let isMounted = true;
-    async function loadChapters() {
-      try {
-        const chs = await curriculumAdapter.getChapters(subjectId);
+    curriculumAdapter
+      .getChapters(subjectId)
+      .then((chs) => {
         if (isMounted) setAllChapters(chs);
-      } catch (err) {
+      })
+      .catch((err) => {
         console.error('Failed to load chapters for subject:', subjectId, err);
-      }
-    }
-    loadChapters();
-
+      });
     return () => {
       isMounted = false;
     };
   }, [subjectId]);
 
-  // Load topics and materials when a chapter is selected
+  // Load topics, questions, and materials for selected chapter/topic
   useEffect(() => {
     if (!chapterId) {
       setTopics([]);
@@ -133,7 +166,6 @@ function ClassroomHierarchyContent() {
       setMaterials([]);
       return;
     }
-
     let isMounted = true;
     async function loadChapterDetails() {
       try {
@@ -157,13 +189,11 @@ function ClassroomHierarchyContent() {
       }
     }
     loadChapterDetails();
-
     return () => {
       isMounted = false;
     };
   }, [chapterId, topicId]);
 
-  // Current entity lookups
   const currentSubject = useMemo(
     () => subjects.find((s) => s.id === subjectId) || null,
     [subjects, subjectId]
@@ -179,29 +209,16 @@ function ClassroomHierarchyContent() {
     [topics, topicId]
   );
 
-  // Navigation helpers that push new query params
   const navigateToSubject = (newSubjectId: string) => {
-    const params = new URLSearchParams();
-    params.set('subject', newSubjectId);
-    if (selectedGrade !== 'all') params.set('grade', selectedGrade);
-    router.push(`/app/classroom?${params.toString()}`);
+    router.push(`/app/classroom?subject=${newSubjectId}`);
   };
 
   const navigateToChapter = (newChapterId: string) => {
-    const params = new URLSearchParams();
-    params.set('subject', subjectId);
-    params.set('chapter', newChapterId);
-    if (selectedGrade !== 'all') params.set('grade', selectedGrade);
-    router.push(`/app/classroom?${params.toString()}`);
+    router.push(`/app/classroom?subject=${subjectId}&chapter=${newChapterId}`);
   };
 
   const navigateToTopic = (newTopicId: string) => {
-    const params = new URLSearchParams();
-    params.set('subject', subjectId);
-    params.set('chapter', chapterId);
-    params.set('topic', newTopicId);
-    params.set('tab', 'notes');
-    router.push(`/app/classroom?${params.toString()}`);
+    router.push(`/app/classroom?subject=${subjectId}&chapter=${chapterId}&topic=${newTopicId}&tab=notes`);
   };
 
   const handleTabChange = (newTab: TopicTab) => {
@@ -221,18 +238,7 @@ function ClassroomHierarchyContent() {
     router.replace(`/app/classroom?${params.toString()}`);
   };
 
-  const handleGradeChange = (grade: string) => {
-    setSelectedGrade(grade);
-    const params = new URLSearchParams(searchParams.toString());
-    if (grade !== 'all') {
-      params.set('grade', grade);
-    } else {
-      params.delete('grade');
-    }
-    router.replace(`/app/classroom?${params.toString()}`);
-  };
-
-  // Filtered lists based on search and grade
+  // Filtered lists — strictly scoped to studentGrade (no All/11/12 toggles!)
   const filteredSubjects = useMemo(() => {
     if (!searchQuery) return subjects;
     const q = searchQuery.toLowerCase();
@@ -243,19 +249,20 @@ function ClassroomHierarchyContent() {
 
   const filteredChapters = useMemo(() => {
     return allChapters.filter((ch) => {
-      if (selectedGrade !== 'all' && ch.gradeId !== selectedGrade) {
+      if (studentGrade !== 'dropper' && ch.gradeId !== studentGrade) {
         return false;
       }
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
-        const matchesTitle = ch.title.toLowerCase().includes(q);
-        const matchesCode = ch.code.toLowerCase().includes(q);
-        const matchesDesc = ch.description.toLowerCase().includes(q);
-        return matchesTitle || matchesCode || matchesDesc;
+        return (
+          ch.title.toLowerCase().includes(q) ||
+          ch.code.toLowerCase().includes(q) ||
+          ch.description.toLowerCase().includes(q)
+        );
       }
       return true;
     });
-  }, [allChapters, selectedGrade, searchQuery]);
+  }, [allChapters, studentGrade, searchQuery]);
 
   const filteredTopics = useMemo(() => {
     if (!searchQuery) return topics;
@@ -265,13 +272,12 @@ function ClassroomHierarchyContent() {
     );
   }, [topics, searchQuery]);
 
-  // Construct breadcrumb items
   const breadcrumbItems = useMemo(() => {
     const items = [];
     if (currentSubject) {
       items.push({
         label: currentSubject.name,
-        href: `/app/classroom?subject=${currentSubject.id}${selectedGrade !== 'all' ? `&grade=${selectedGrade}` : ''}`,
+        href: `/app/classroom?subject=${currentSubject.id}`,
         active: !currentChapter,
       });
     }
@@ -289,60 +295,52 @@ function ClassroomHierarchyContent() {
       });
     }
     return items;
-  }, [currentSubject, currentChapter, currentTopic, selectedGrade]);
+  }, [currentSubject, currentChapter, currentTopic]);
 
-  // Determine current hierarchy level
-  const currentLevel = currentTopic
-    ? 'Concept & Resource Workspace'
-    : currentChapter
-    ? 'Chapter Topics'
-    : currentSubject
-    ? 'Subject Chapters'
-    : 'Enrolled Subjects';
+  const gradeBadgeText =
+    studentGrade === 'class_11'
+      ? 'Class 11 Syllabus'
+      : studentGrade === 'class_12'
+      ? 'Class 12 Syllabus'
+      : 'Dropper Full Syllabus';
 
   return (
     <div className={styles.pageContainer}>
-      {/* Page Header */}
       <header className={styles.pageHeader}>
         <div className={styles.titleRow}>
           <h1 className={styles.pageTitle}>
             <Icon name="classroom" size="lg" />
-            <span>Classroom Learning Hierarchy</span>
+            <span>Classroom</span>
           </h1>
-          <span className={styles.levelIndicator}>{currentLevel}</span>
+          <span className={styles.levelIndicator}>{gradeBadgeText}</span>
         </div>
         <p className={styles.pageSubtitle}>
-          Hierarchical study syllabus grounded in authentic NCERT and entrance exam specifications.
+          Official syllabus chapters and topics tailored to your profile class — clean notes, formatted formulas, visuals where needed, and exam practice.
         </p>
 
-        {/* Dynamic Breadcrumb Path */}
         <ClassroomBreadcrumbs items={breadcrumbItems} />
       </header>
 
-      {/* Global Filter & Search Affordance */}
+      {/* Search bar only — NO All / Class 11 / Class 12 grade selector toggles */}
       {!currentTopic && (
         <ClassroomFilterBar
           searchQuery={searchQuery}
           onSearchChange={handleSearchChange}
-          selectedGrade={selectedGrade}
-          onGradeChange={currentSubject ? handleGradeChange : undefined}
-          showGradeFilter={Boolean(currentSubject && !currentChapter)}
+          showGradeFilter={false}
           placeholder={
             currentChapter
-              ? 'Search topics within this chapter...'
+              ? 'Search official topics in this chapter...'
               : currentSubject
-              ? `Search chapters in ${currentSubject.name}...`
-              : 'Search subjects by title or code...'
+              ? `Search ${currentSubject.name} chapters...`
+              : 'Search subjects...'
           }
         />
       )}
 
-      {/* Loading & Error States */}
       {isLoading && (
-        <WorkspaceLoadingSkeleton label="Loading curriculum learning hierarchy..." contentOnly />
+        <WorkspaceLoadingSkeleton label="Loading your class syllabus..." contentOnly />
       )}
 
-      {/* HIERARCHY LEVEL 4: Topic Detail View (Concepts, PYQs, Notes, Mastery Hooks) */}
       {!isLoading && !error && currentSubject && currentChapter && currentTopic && (
         <TopicDetailView
           subject={currentSubject}
@@ -350,12 +348,13 @@ function ClassroomHierarchyContent() {
           topic={currentTopic}
           questions={questions}
           materials={materials}
+          examTrack={examTrack}
+          onExamTrackChange={handleExamTrackChange}
           activeTab={tabParam}
           onTabChange={handleTabChange}
         />
       )}
 
-      {/* HIERARCHY LEVEL 3: Chapter View (Topics List) */}
       {!isLoading && !error && currentSubject && currentChapter && !currentTopic && (
         <TopicListView
           subject={currentSubject}
@@ -365,16 +364,15 @@ function ClassroomHierarchyContent() {
         />
       )}
 
-      {/* HIERARCHY LEVEL 2: Subject View (Chapters List) */}
       {!isLoading && !error && currentSubject && !currentChapter && (
         <ChapterListView
           subject={currentSubject}
           chapters={filteredChapters}
+          studentGrade={studentGrade}
           onSelectChapter={navigateToChapter}
         />
       )}
 
-      {/* HIERARCHY LEVEL 1: Classroom Root (Subject Card Grid) */}
       {!isLoading && !error && !currentSubject && (
         <SubjectCardGrid
           subjects={filteredSubjects}
@@ -388,10 +386,8 @@ function ClassroomHierarchyContent() {
 
 export default function ClassroomPage() {
   return (
-      <Suspense
-        fallback={<WorkspaceLoadingSkeleton label="Opening classroom..." contentOnly />}
-      >
-        <ClassroomHierarchyContent />
-      </Suspense>
+    <Suspense fallback={<WorkspaceLoadingSkeleton label="Opening classroom..." contentOnly />}>
+      <ClassroomHierarchyContent />
+    </Suspense>
   );
 }

@@ -45,4 +45,4 @@ Product areas and implementation status across platforms and workspaces:
 | Roles/Admin/Billing Workflows | `backend/src/modules/admin`, `billing` | Planned (Phase 09) |
 | Windows desktop client | `apps/desktop` (standalone Electron package around the full `web/` export) | GitHub Actions Windows x64 installer workflow added; awaiting first run and artifact/install verification |
 | Agent codebase memory | `.agents/skills/graphify`, `.codex/skills/graphify`, `graphify-out/` | Graphify project instructions and Codex hook installed; full code+semantic graph generated from 484 code files, 41 docs and 4 images (3,273 nodes/7,007 links); two sensitive CSS files excluded (see current state) |
-| Mobile clients | `apps/mobile` | Planned (Future) |
+| Mobile clients | `apps/mobile` (standalone Expo SDK 53 + Expo Router app) | Implemented v1 (2026-12-27: Login/Signup, Home, Classroom, Focus Regain-clone, Library, Profile wired to shared Supabase + backend; web export passes; native OS app/Reels blocking requires EAS dev build + Kotlin module) |
